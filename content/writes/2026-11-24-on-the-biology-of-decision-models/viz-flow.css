@@ -1,0 +1,3 @@
+.sd-viz .df-range { margin: 0 0 8px; }
+.sd-viz .df-stage { min-height: 420px; }
+@media (max-width: 520px) { .sd-viz .df-stage { min-height: 380px; } }

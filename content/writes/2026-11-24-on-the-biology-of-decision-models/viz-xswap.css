@@ -1,0 +1,4 @@
+.sd-viz .xs-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin: 0 0 12px; }
+.sd-viz .xs-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 0 0 10px; font-size: 12px; color: var(--sd-muted); }
+.sd-viz .xs-stage { width: 100%; }
+.sd-viz .xs-note { font-size: 12.5px; color: var(--sd-ink); margin: 8px 0 0; min-height: 2.5em; }
