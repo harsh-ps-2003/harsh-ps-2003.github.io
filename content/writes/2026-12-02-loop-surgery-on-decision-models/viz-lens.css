@@ -1,1 +1,12 @@
 .sd-viz .ln-stage { min-height: 300px; }
+
+/* the guide line the reader moves (scrub.mjs) */
+.sd-viz .ln-move { transition: transform .16s var(--sd-ease), opacity .16s; }
+.sd-viz .ln-guide { stroke: var(--sd-ink); stroke-width: 1; stroke-dasharray: 3 4; opacity: .5; }
+.sd-viz .ln-halo { fill: var(--sd-card); stroke: var(--sd-ink); stroke-width: 1; }
+.sd-viz .ln-plain-dot { fill: var(--sd-muted); }
+.sd-viz .ln-cell { fill: none; stroke: var(--sd-ink); stroke-width: 1.6; }
+.sd-viz .sd-svg .ln-read { white-space: pre; font-family: var(--sd-mono); font-size: 11px; font-variant-numeric: tabular-nums; font-weight: 600; }
+.sd-viz .sd-svg .ln-read-name { fill: var(--sd-ink); font-family: var(--sd-sans); }
+.sd-viz .sd-svg .ln-read-plain { fill: var(--sd-muted); }
+@media (prefers-reduced-motion: reduce) { .sd-viz .ln-move { transition: none; } }

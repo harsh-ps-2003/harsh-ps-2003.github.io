@@ -1,9 +1,11 @@
 // The verdict through a looped pass, static. GLiDE-9B's 44 layer runs unrolled left to right, as a strip of cells under
 // the plot (layers 0-11, 12-17 twice, 18-23 twice, 24-31). Above it, the head read after every run: the median probability
 // it gives the model's final answer, over 230 decisions, for the looped pass, and for the same network without the loop
-// drawn under the first run of each block. Data LENS.
-import {el, canvas} from './viz-core.mjs';
+// drawn under the first run of each block. A guide line (scrub.mjs) reads both at any run, it rests on layer 20's first
+// run, where the verdict shows up. Data LENS.
+import {el, sv, attrs, canvas} from './viz-core.mjs';
 import {sketch} from './sketch.mjs';
+import {scrubber} from './scrub.mjs';
 import {LENS} from './loop-data.mjs';
 
 // run index -> layer, and which pass of a looped block it is
@@ -17,10 +19,20 @@ export function mount(figure) {
   figure.append(el('p', {class: 'sd-kicker', text: 'the verdict through a looped pass'}));
   const stage = el('div', {class: 'ln-stage'});
   figure.append(stage);
-  canvas(stage, (svg, w) => draw(svg, w));
+  let paint = () => {};
+  const sc = scrubber(figure, {
+    count: RUNS.length, park: PLAIN_AT(20), from: 0, ms: 1800,
+    onMove: i => paint(i),
+    describe: i => `${runName(i)}: with the loop ${LENS.shipped.p[i].toFixed(2)}` + (plainAt(i) === null ? '' : `, without it ${plainAt(i).toFixed(2)}`),
+  });
+  const view = canvas(stage, (svg, w) => draw(svg, w, sc, fn => { paint = fn; }));
+  view.svg.setAttribute('aria-label', 'The probability of the final answer after each of the 44 layer runs of a looped pass, and after each layer without the loop. Use the left and right arrow keys to read each run.');
 }
 
-function draw(svg, W) {
+const runName = i => RUNS[i].pass === 0 ? `layer ${RUNS[i].l}` : `layer ${RUNS[i].l}, ${RUNS[i].pass === 1 ? 'first' : 'second'} run`;
+const plainAt = i => (RUNS[i].pass < 2 ? LENS.plain.p[RUNS[i].l] : null);
+
+function draw(svg, W, sc, setPaint) {
   svg.replaceChildren();
   const sk = sketch(svg, 67);
   const wide = W >= 560, ink = 'var(--sd-ink)', muted = 'var(--sd-muted)', faint = 'var(--sd-faint)', hot = 'var(--sd-orange)', good = 'var(--sd-blue)';
@@ -85,5 +97,31 @@ function draw(svg, W) {
   sk.line(lx2, ly, lx2 + 26, ly, {stroke: muted, width: 1.4, dash: '5 5', rough: .2, seed: 501});
   sans(lx2 + 34, ly, wide ? 'without it, each layer once' : 'without it', {color: ink});
   sans(left, ly + 18, `medians over ${LENS.n} decisions`, {size: 10});
+
+  // the guide, drawn last. A readout line at the very top, a ring on each curve, and the run's cell outlined in the strip.
+  const layer = sv('g', {class: 'sd-guide'});
+  const move = (...kids) => sv('g', {class: 'ln-move'}, ...kids);
+  const guide = move(sv('line', {class: 'ln-guide', x1: 0, x2: 0, y1: Y(1) - 6, y2: sy - 3}));
+  const cell = move(sv('rect', {class: 'ln-cell', x: -sw / 2 + .2, y: sy - 2.5, width: sw - .4, height: ch + 5, rx: 3}));
+  const ringLoop = move(sv('circle', {class: 'ln-halo', r: 8}), sv('circle', {r: 4, style: `fill:${hot}`}));
+  const ringPlain = move(sv('circle', {class: 'ln-halo', r: 7}), sv('circle', {r: 3.4, class: 'ln-plain-dot'}));
+  const read = sv('text', {class: 'ln-read', x: wide ? W - right : left - 26, y: 12, 'text-anchor': wide ? 'end' : 'start', 'dominant-baseline': 'middle'});
+  const tName = sv('tspan', {class: 'ln-read-name'}), tLoop = sv('tspan', {style: `fill:${hot}`}), tPlain = sv('tspan', {class: 'ln-read-plain'});
+  read.append(tName, tLoop, tPlain);
+  layer.append(guide, cell, ringPlain, ringLoop, read);
+  svg.append(layer);
+  const at = (x, y) => `transform: translate(${x}px, ${y}px)`;
+  setPaint(i => {
+    const x = X(i), pl = plainAt(i);
+    attrs(guide, {style: at(x, 0)});
+    attrs(cell, {style: at(x, 0)});
+    attrs(ringLoop, {style: at(x, Y(LENS.shipped.p[i]))});
+    attrs(ringPlain, {style: at(x, Y(pl ?? 0)) + (pl === null ? ';opacity:0' : '')});
+    const r = RUNS[i];
+    attrs(tName, {text: wide ? `${runName(i)}   ` : `L${r.l}${r.pass ? (r.pass === 1 ? ' 1st' : ' 2nd') : ''}  `});
+    attrs(tLoop, {text: `${wide ? 'with the loop' : 'loop'} ${LENS.shipped.p[i].toFixed(2)}`});
+    attrs(tPlain, {text: pl === null ? '' : `${wide ? '   without it' : '  without'} ${pl.toFixed(2)}`});
+  });
+  sc.attach(svg, {x0: left, x1: W - right, y0: Y(1) - 14, y1: sy + ch + 20, xOf: X});
   return ly + 26;
 }
