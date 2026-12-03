@@ -11,7 +11,7 @@ tags = ["databases", "gpus", "hpc", "sql"]
 
 I was studying for my High Performance Computing Exams sometime ago, and interestingly, I stumbled upon a slide stating that H100 GPU can do 15 queries/sec and [GB200NVL72](https://www.nvidia.com/en-in/data-center/gb200-nvl72/) can do whopping 90 queries/sec compared to just 5 queries/sec on typical x86 architectures. Never thought about this, so digged deep out of curiosity.
 
-The idea of GPU hash joins emerged in 2008 academia to harness GPUs' massive thread parallelism and memory bandwidth for data-intensive OLAP joins, which were memory-bound on CPUs. Bin He et al. pioneered it in [Relational Joins on Graphics Processors](https://www.cse.iitb.ac.in/infolab/Data/Courses/CS632/2017/2015/Papers/sigmod08-GPU-he.pdf), implementing the first GPU hash join kernel—up to 100x faster than CPU for 1B-row joins via parallel radix partitioning and atomic inserts.
+The idea of GPU hash joins emerged in 2008 academia to harness GPUs' massive thread parallelism and memory bandwidth for data-intensive OLAP joins, which were memory-bound on CPUs. [Relational Joins on Graphics Processors](https://www.cse.iitb.ac.in/infolab/Data/Courses/CS632/2017/2015/Papers/sigmod08-GPU-he.pdf) pioneered it, implementing the first GPU hash join kernel—up to 100x faster than CPU for 1B-row joins via parallel radix partitioning and atomic inserts.
 
 Yess, SQL joins can run very efficiently on GPUs by exploiting massive data parallelism, usually via hash joins or sort‑merge joins that are rewritten as GPU kernels.
 
