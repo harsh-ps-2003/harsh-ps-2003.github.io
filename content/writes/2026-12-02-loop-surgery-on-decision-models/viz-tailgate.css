@@ -1,0 +1,10 @@
+.sd-viz .tg-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin: 0 0 12px; }
+.sd-viz .tg-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 11.5px; color: var(--sd-ink); margin: 0 0 10px; }
+.sd-viz .tg-key { display: inline-flex; align-items: center; gap: 6px; }
+.sd-viz .tg-sw { display: inline-block; width: 12px; height: 10px; border-radius: 3px; box-sizing: border-box; }
+.sd-viz .tg-sw-damp { background: var(--sd-blue); }
+.sd-viz .tg-sw-dtail { background: repeating-linear-gradient(-45deg, var(--sd-blue) 0 2px, transparent 2px 4.5px); border: 1.5px solid var(--sd-blue); }
+.sd-viz .tg-sw-full { background: var(--sd-muted); }
+.sd-viz .tg-sw-tail { background: repeating-linear-gradient(-45deg, var(--sd-orange) 0 2px, transparent 2px 4.5px); border: 1.5px solid var(--sd-orange); }
+.sd-viz .tg-stage { width: 100%; }
+.sd-viz .tg-note { font-size: 12.5px; color: var(--sd-ink); margin: 8px 0 0; min-height: 2.6em; }
