@@ -25,7 +25,7 @@ permissions:
 env:
   # Keep this the same as `zola --version` on the laptop, so the live site matches local builds.
   # (0.22.1 printed {% raw %} tags as text on the live site while 0.23.4 locally hid them.)
-  ZOLA_VERSION: 0.23.4
+  ZOLA_VERSION: 0.23.6
 
 concurrency:
   # One run per branch at a time. On main a newer push waits for the running deploy to finish
