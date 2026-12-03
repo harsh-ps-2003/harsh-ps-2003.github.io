@@ -1,0 +1,14 @@
+# Opens one pull request a month that bumps the GitHub Actions used by the deploy workflow.
+# The workflow builds the site on that pull request, so merge it once the check is green.
+# Delete this file to stop the updates.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: "CI"
