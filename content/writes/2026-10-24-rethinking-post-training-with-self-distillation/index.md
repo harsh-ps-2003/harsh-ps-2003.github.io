@@ -498,13 +498,13 @@ Oracle RAG is the ceiling, and continued pre-training barely puts the facts in. 
 
 The self-teacher is the model reading a hint, so its only as good as the model's ability to understand its prompt, and bigger models understand prompts better. This is a great feature to have as models willobviously become bigger and bigger!
 
-<figure class="diagram diagram-native">
+<figure class="diagram diagram-native sd-viz" data-viz="scaling" data-set="sdpo">
 <a href="model_scaling.svg"><img src="model_scaling.svg" alt="Accuracy against Qwen3 model size from 0.6B to 8B for the base model, GRPO and SDPO. The gap between SDPO and GRPO grows with size." loading="lazy"></a>
 </figure>
 
 SDPO's lead over GRPO on competitive programming grows with size. On an older, weaker model (Qwen2.5-1.5B), SDPO actually lost. Blending mostly GRPO's advantage with a little of SDPO's acts as a dial between an unbiased coarse signal and a dense one that relies on the model's reading, and that blend stopped the small model from losing, at a small cost on the bigger ones.
 
-<figure class="diagram">
+<figure class="diagram sd-viz" data-viz="scaling" data-set="sdft">
 <a href="sdft-scaling.svg"><img src="sdft-scaling.svg" alt="SDFT against SFT on science questions for Qwen2.5 at 3B, 7B and 14B: SDFT is behind at 3B and ahead at 7B and 14B." loading="lazy"></a>
 </figure>
 

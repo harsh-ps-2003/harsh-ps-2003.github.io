@@ -1,0 +1,27 @@
+.sd-viz .sc-chart { min-height: 340px; }
+
+.sd-viz .sd-svg .sc-axis { fill: var(--sd-muted); font-size: 11.5px; }
+.sd-viz .sd-svg .sc-tick { fill: var(--sd-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.sd-viz .sd-svg .sc-grid { stroke: var(--sd-line); }
+.sd-viz .sd-svg .sc-band { fill: var(--c); opacity: .16; }
+.sd-viz .sd-svg .sc-line { fill: none; stroke: var(--c); stroke-width: 2.6; stroke-linejoin: round; stroke-linecap: round; }
+.sd-viz .sd-svg .sc-dot { fill: var(--c); stroke: var(--sd-panel); stroke-width: 1.5; }
+.sd-viz .sd-svg .sc-name { font-size: 12px; font-weight: 600; }
+
+/* the guide line the reader moves (scrub.mjs) */
+.sd-viz .sc-move { transition: transform .22s var(--sd-ease); }
+.sd-viz .sc-guide { stroke: var(--sd-ink); stroke-width: 1; stroke-dasharray: 3 4; opacity: .5; }
+.sd-viz .sc-halo { fill: var(--sd-card); stroke: var(--sd-ink); stroke-width: 1; }
+.sd-viz .sd-svg .sc-cur { fill: var(--sd-ink); font-size: 11px; font-weight: 700; paint-order: stroke; stroke: var(--sd-panel); stroke-width: 4px; stroke-linejoin: round; }
+.sd-viz .sc-cur-bar { stroke: var(--sd-ink); stroke-width: 2; stroke-linecap: round; }
+
+/* the readout card */
+.sd-viz .sc-card { fill: var(--sd-card); stroke: var(--sd-line); }
+.sd-viz .sd-svg .sc-card-head { fill: var(--sd-ink); font-size: 13px; font-weight: 700; }
+.sd-viz .sd-svg .sc-card-label { fill: var(--sd-muted); font-size: 12px; }
+.sd-viz .sd-svg .sc-card-val { fill: var(--sd-ink); font-size: 12px; font-family: var(--sd-mono); font-variant-numeric: tabular-nums; }
+.sd-viz .sd-svg .sc-card-lead { fill: var(--sd-teacher); font-size: 12px; font-weight: 700; font-family: var(--sd-mono); font-variant-numeric: tabular-nums; }
+.sd-viz .sc-none { display: none; }
+
+@media (prefers-reduced-motion: reduce) { .sd-viz .sc-move { transition: none; } }
+.sd-viz .sd-svg .sc-card-lead.is-behind { fill: var(--sd-muted); }
