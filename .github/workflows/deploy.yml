@@ -1,55 +1,75 @@
 name: Deploy to GitHub Pages
 
+# Builds the site with Zola and publishes it to GitHub Pages.
+# - a push to main builds and deploys
+# - a pull request only builds, so a broken build shows up before merging
+# - "Run workflow" in the Actions tab redeploys by hand
+
 on:
   push:
     branches: [main]
     paths-ignore:
       - "notes/**"
-      - "README.md"
       - "scripts/**"
+      - "README.md"
       - "package.json"
       - ".gitignore"
+      - ".github/dependabot.yml"
       - "content/resume/resume.tex"
+  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
+
+env:
+  # Keep this the same as `zola --version` on the laptop, so the live site matches local builds.
+  # (0.22.1 printed {% raw %} tags as text on the live site while 0.23.4 locally hid them.)
+  ZOLA_VERSION: 0.23.4
 
 concurrency:
-  group: "pages"
-  cancel-in-progress: true
+  # One run per branch at a time. On main a newer push waits for the running deploy to finish
+  # (a half-cancelled deploy can leave Pages stuck), and only the newest waiting run is kept.
+  # Pull request builds just cancel each other.
+  group: pages-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # build and deploy are separate jobs, so the deploy only starts once the uploaded
-  # site is registered. in one job, deploy-pages sometimes found no artifact yet.
+  # Build and deploy are separate jobs, so the deploy only starts once the uploaded site is
+  # registered. In one job, deploy-pages sometimes found no artifact yet and failed.
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Install Zola
         uses: taiki-e/install-action@v2
         with:
-          tool: zola@0.23.4
+          tool: zola@${{ env.ZOLA_VERSION }}
 
       - name: Build site
         run: zola build
 
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@v4
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
         with:
           path: ./public
 
   deploy:
+    if: github.event_name != 'pull_request'
     needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
