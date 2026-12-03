@@ -121,6 +121,14 @@ zola serve
 zola build
 ```
 
+## Deploys
+
+Every push to `main` builds the site and publishes it to GitHub Pages (`.github/workflows/deploy.yml`, about 30 seconds). Posts with `draft = true` stay off the live site.
+
+- **Zola version.** CI pins `ZOLA_VERSION` at the top of the workflow. Keep it the same as `zola --version` locally, and bump both together.
+- **Redeploy by hand.** Actions tab, "Deploy to GitHub Pages", "Run workflow".
+- **Action updates.** Dependabot opens one pull request a month to bump the actions. The workflow builds the site on it, so merge it when the check is green.
+
 ## Diagrams with Excalidraw
 
 This blog supports Excalidraw diagrams for system design and architecture illustrations.
