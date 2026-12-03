@@ -116,3 +116,10 @@ figure.sd-viz.sd-ready {
 .sd-viz .sk-text { font-family: "Virgil", "Segoe Print", "Comic Sans MS", cursive; }
 .sd-viz .sk-text.sk-plain { font-family: var(--sd-sans); }
 .sd-viz .sk-fade { transition: opacity .35s var(--sd-ease); }
+
+/* charts with a guide line the reader moves (scrub.mjs) */
+.sd-viz .sd-svg.sd-scrub { touch-action: pan-y; cursor: crosshair; }
+.sd-viz .sd-svg.sd-scrub:focus { outline: none; }
+.sd-viz .sd-svg.sd-scrub:focus-visible { outline: 2px solid var(--sd-accent); outline-offset: 6px; border-radius: 8px; }
+.sd-viz .sd-guide { pointer-events: none; }
+.sd-viz .sd-sr { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

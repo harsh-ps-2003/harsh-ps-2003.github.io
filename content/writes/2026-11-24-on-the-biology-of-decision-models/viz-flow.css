@@ -1,3 +1,11 @@
 .sd-viz .df-range { margin: 0 0 8px; }
 .sd-viz .df-stage { min-height: 420px; }
 @media (max-width: 520px) { .sd-viz .df-stage { min-height: 380px; } }
+
+/* the guide the reader moves up and down (scrub.mjs) */
+.sd-viz .df-move { transition: transform .14s var(--sd-ease); }
+.sd-viz .df-row { fill: none; stroke: var(--sd-ink); stroke-width: 1.4; }
+.sd-viz .sd-svg .df-name { font-size: 9.5px; font-weight: 700; paint-order: stroke; stroke: var(--sd-panel); stroke-width: 4px; stroke-linejoin: round; }
+.sd-viz .sd-svg .df-cell, .sd-viz .sd-svg .df-share { fill: var(--sd-ink); font-family: var(--sd-mono); font-size: 9.5px; font-weight: 600; font-variant-numeric: tabular-nums;
+  paint-order: stroke; stroke: var(--sd-panel); stroke-width: 3px; stroke-linejoin: round; }
+@media (prefers-reduced-motion: reduce) { .sd-viz .df-move { transition: none; } }

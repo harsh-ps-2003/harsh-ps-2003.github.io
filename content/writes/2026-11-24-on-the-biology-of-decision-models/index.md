@@ -303,10 +303,10 @@ Most of the underlying knowledge was already in the base model too. A tiny logis
 
 ### Watching the circuit switch on
 
-Dialing the adapter smoothly from 0 to 1 does not trace the exact path gradient descent took, yet it shows how much adaptation the circuit needs before it clicks into place. Right next to that sweep sit `kev-4b`'s four real published checkpoints in training order.
+Dialing the adapter smoothly from 0 to 1 does not trace the exact path gradient descent took, yet it shows how much adaptation the circuit needs before it clicks into place.
 
 <figure class="diagram sd-viz" data-viz="dyn">
-  <p>Six measurements of the circuit as the adapter is scaled from 0 (the plain base model with the trained head) to 1 (as shipped), and on the four published checkpoints. All six move together between a sixth and a third of the adapter, and the first checkpoint, v7, already has the whole circuit.</p>
+  <p>Six measurements of the circuit as the adapter is scaled from 0 (the plain base model with the trained head) to 1 (as shipped). All six move together between a sixth and a third of the adapter.</p>
 </figure>
 
 Up to about a sixth of the adapter, almost nothing moves. Between a sixth and a third, every single piece snaps on together, the "true" and "exclude" neurons lock onto the winner, the `L22D26` hub turns on, the commit layer moves to layer 17, and accuracy jumps. Past a third, the remaining fine-tune mostly sharpens what is already built. The earliest published checkpoint (`v7`) already has the complete circuit in place, so later training stages mostly tuned around it.

@@ -1,1 +1,11 @@
 .sd-viz .dy-stage { min-height: 460px; }
+
+/* the guide line the reader moves (scrub.mjs) */
+.sd-viz .dy-move { transition: transform .2s var(--sd-ease); }
+.sd-viz .dy-guide { stroke: var(--sd-ink); stroke-width: 1; stroke-dasharray: 3 4; opacity: .55; }
+.sd-viz .dy-halo { fill: var(--sd-card); stroke: var(--sd-ink); stroke-width: 1; }
+.sd-viz .dy-dot { stroke: none; }
+.sd-viz .sd-svg .dy-val { font-family: var(--sd-mono); font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.sd-viz .sd-svg .dy-cur { fill: var(--sd-ink); font-size: 9.5px; font-weight: 700; paint-order: stroke; stroke: var(--sd-panel); stroke-width: 4px; stroke-linejoin: round; }
+.sd-viz .dy-cur-bar { stroke-width: 2; stroke-linecap: round; }
+@media (prefers-reduced-motion: reduce) { .sd-viz .dy-move { transition: none; } }
