@@ -3,7 +3,7 @@ aliases = ["/writes/the-bit-where-svd-starts-making-people-actual-money/", "/wri
 title = "Decompositions inside transformers"
 date = 2026-11-22
 path = "writes/2026-11-22-decompositions-inside-transformers"
-description = "Where SVD and its cousins hide inside modern LLMs, low rank heads, MLA, LoRA, RoPE, Muon, Shampoo, SSMs and steering directions, with hands-on visuals."
+description = "Where SVD and its cousins hide inside modern LLMs, low rank heads, MLA, LoRA, RoPE, Muon, SSMs and steering directions, with hands-on visuals."
 [taxonomies]
 tags = ["math", "ml", "svd", "transformers", "interactive"]
 +++
@@ -23,9 +23,9 @@ What actually made me care again is that modern LLMs are full of the same idea. 
 
 In simple terms, SVD says that any matrix, regardless of symmetry, rank, shape, can unconditionally can be decomposed into 3 beloved matrices
 
-I mean, you probably remember this from class, but a real m × n matrix A is just a linear map from ℝ<sup>n</sup> to ℝ<sup>m</sup>, x ↦ Ax, and linearity, A(αx + βy) = αAx + βAy, means the whole map is pinned down by what it does to the standard basis, because Ae<sub>j</sub> is just the j-th column of A and every other input is a combination of the e<sub>j</sub>. Geometrically that forces a lot of structure, lines through the origin go to lines through the origin, parallelograms go to parallelograms, and the unit sphere in ℝ<sup>n</sup> goes to an ellipsoid in ℝ<sup>m</sup>, a flat one of dimension r whenever A has rank r.
+I mean, you probably remember this from UG classes, but a real m × n matrix A is just a linear map from ℝ<sup>n</sup> to ℝ<sup>m</sup>, x ↦ Ax, and linearity, A(αx + βy) = αAx + βAy, means the whole map is pinned down by what it does to the standard basis, because Ae<sub>j</sub> is just the j-th column of A and every other input is a combination of the e<sub>j</sub>. Geometrically that forces a lot of structure, lines through the origin go to lines through the origin, parallelograms go to parallelograms, and the unit sphere in ℝ<sup>n</sup> goes to an ellipsoid in ℝ<sup>m</sup>, a flat one of dimension r whenever A has rank r.
 
-And the SVD says this map always factors the exact same way, turn, stretch, turn- an orthogonal map, then a scaling along the coordinate axes, then another orthogonal map.
+And the SVD says this map always factors out the exact same way, turn, stretch and turn - an orthogonal map, then a scaling along the coordinate axes, then another orthogonal map. The interactive visualization below expalins it intutively.
 
 <div class="svd-equation" role="math" aria-label="A equals U Sigma V transpose. x maps to V transpose x, then to Sigma V transpose x, then to U Sigma V transpose x which equals A x">A = U Σ V<sup>T</sup><br>x ↦ V<sup>T</sup>x ↦ ΣV<sup>T</sup>x ↦ UΣV<sup>T</sup>x = Ax</div>
 
@@ -36,13 +36,13 @@ Here V ∈ ℝ<sup>n×n</sup> and U ∈ ℝ<sup>m×m</sup> are orthogonal, so V<
 <p class="lab-intro">Press play or click a step to apply V<sup>T</sup>, then Σ, then U, and drag the tip of x or use the θ slider to pick another input.</p>
 </section>
 
-Two things are worth trying in there, starting with the rank 1 matrix, where if you stop at ΣV<sup>T</sup>x you can see σ₂ = 0 wipe out the second coordinate, so the circle collapses onto a segment and U has no way of getting the lost direction back. Then try the one with a negative determinant, its singular values still come out positive, because the sign lives in U, which is the wierd little moment where the plane turns over during the last step (◎＿◎;)
+for fun, there are 2 interesting things to visualize here. starting with the rank 1 matrix, where if you stop at ΣV<sup>T</sup>x you can see σ₂ = 0 wipe out the second coordinate, so the circle collapses onto a segment and U has no way of getting the lost direction back. anohter one is with a negative determinant, its singular values still come out positive, because the sign lives in U, which is the wierd little moment where the plane turns over during the last step (◎＿◎;)
 
-If I had to keep just 1 equation from all of this, its this one.
+If I had to keep just 1 daddy equation from all of this, its this one.
 
 <div class="svd-equation" role="math" aria-label="A v i equals sigma i u i">Av<sub>i</sub> = σ<sub>i</sub>u<sub>i</sub></div>
 
-Feed in the special input direction v<sub>i</sub> and you get the special output direction u<sub>i</sub>, scaled by σ<sub>i</sub>. So its pairs of directions, and the 2 can even live in different spaces, while an eigenvector asks for something much stricter, the output has to point along the <em>same</em> direction as the input, which only makes sense for a square matrix in the first place.
+feed in the special input direction v<sub>i</sub> and you get the special output direction u<sub>i</sub>, scaled by σ<sub>i</sub>. So its pairs of directions, and the 2 can even live in different spaces, while an eigenvector asks for something much stricter, the output has to point along the <em>same</em> direction as the input, which only makes sense for a square matrix in the first place
 
 ### Why those directions
 
@@ -71,24 +71,24 @@ print(np.allclose((U * s) @ Vt, A))  # True
 
 ### A sum of layers
 
-The same multiplication also reads in a completely different way, and ngl this is my favourite one, because almost everything below leans on it.
+The same multiplication also reads in a completely different way, and ngl this is kinda crazy one, you will see when i talk about LLMs
 
 <div class="svd-equation" role="math" aria-label="A equals the sum of sigma i u i v i transpose">A = σ₁u₁v₁<sup>T</sup> + σ₂u₂v₂<sup>T</sup> + …<br>A<sub>k</sub> = ∑<sub>i=1…k</sub> σ<sub>i</sub>u<sub>i</sub>v<sub>i</sub><sup>T</sup></div>
 
-Each outer product u<sub>i</sub>v<sub>i</sub><sup>T</sup> is a rank one matrix where every column is a scaled copy of the same vector, so if the matrix holds grayscale pixels, each term is a simple layer of stripes, and adding the layers back up rebuilds the picture. Keeping the first k layers gives the best possible approximation of rank k (the Eckart, Young and Mirsky result), and the error is just the squared σ's you threw away.
+each outer product u<sub>i</sub>v<sub>i</sub><sup>T</sup> is a rank 1 matrix where every column is a scaled copy of the same vector, so if the matrix holds grayscale pixels, each term is a simple layer of stripes, and adding the layers back up rebuilds the picture. if you only get k of them, keep the biggest σ's. that is the closest you can get to the original with k layers, whatever other stripes you might have drawn instead. obviously closest means you square how far off each pixel is and add those up. The miss that remains is just the layers you threw away, and a thrown-away layer costs its σ squared, so a tiny layer barely changes the picture and a big one wrecks it. On the 2 × 2 above, the layer you drop has σ = 2, and the squared error is 2 squared, which is 4. cool shit in <a href="https://ccrma.stanford.edu/~dattorro/eckart&amp;young.1936.pdf">The Approximation of One Matrix by Another of Lower Rank</a>.
 
 <section class="svd-lab" data-lab="compression" id="compression-lab" aria-labelledby="compression-title">
 <h4 class="lab-title" id="compression-title">Rebuild a picture, one layer at a time</h4>
 <p class="lab-intro">The landscape coming back one layer at a time, biggest σ first, with a count of how many numbers it costs.</p>
 </section>
 
-A handful of layers already looks like the photo, and thats the bet every low rank trick in a transformer makes, that the matrix only really uses a few directions.
+see, a handful of layers already looks like the photo! and thats the bet every low rank trick in a transformer makes, that the matrix only really uses a few directions
 
 ## Where they sit
 
-Modern LLMs are full of these moves, its just that the matrices are weights, caches, optimizer states and activations instead of pixels. here's where each one sits.
+modern LLMs are full of these moves, its just that the matrices are weights, caches, optimizer states and activations instead of pixels. here's where each one sits.
 
-<figure class="diagram"><a href="decomp-map.svg"><img src="decomp-map.svg" alt="A transformer drawn as a vertical stack, embedding at the bottom, then L layers of attention and MLP, then the LM head on top, with coloured tags for where decompositions appear. Low rank, in blue: each attention head's Q K transpose has rank at most d sub h, multi-head latent attention caches a low-dimensional KV latent, LoRA adds a low rank update W plus B A on any weight matrix, and the LM head logits have rank at most d, the softmax bottleneck. Rotations or orthogonal, in orange: RoPE rotates q and k, the optimizer box holds Muon, whose update is the orthogonal polar factor U V transpose, and Shampoo or SOAP, which work in eigenbases of gradient statistics. Diagonal or eigen, in violet: an SSM or linear attention layer can replace attention, with recurrence h sub t equals A h sub t-1 plus B x sub t and a diagonal state matrix A. Direction, in green: steering and refusal directions in the residual stream activations." loading="lazy"></a></figure>
+<figure class="diagram"><a href="decomp-map.svg"><img src="decomp-map.svg" alt="A transformer drawn as a vertical stack, embedding at the bottom, then L layers of attention and MLP, then the LM head on top, with coloured tags for where decompositions appear. Low rank, in blue: each attention head's Q K transpose has rank at most d sub h, multi-head latent attention caches a low-dimensional KV latent, LoRA adds a low rank update W plus B A on any weight matrix, and the LM head logits have rank at most d, the softmax bottleneck. Rotations or orthogonal, in orange: RoPE rotates q and k, the optimizer box holds Muon, whose update is the orthogonal polar factor U V transpose. Diagonal or eigen, in violet: an SSM or linear attention layer can replace attention, with recurrence h sub t equals A h sub t-1 plus B x sub t and a diagonal state matrix A. Direction, in green: steering and refusal directions in the residual stream activations." loading="lazy"></a></figure>
 
 ## Low rank
 
@@ -96,13 +96,13 @@ low rank just means the matrix only really uses a few independent directions, so
 
 ### Every head is low rank
 
-this one is hiding inside every attention head, and i didnt notice it for the longest time. A head scores n queries against n keys, but Q is n × d<sub>h</sub> and K is n × d<sub>h</sub>, so the n × n score matrix QK<sup>T</sup> has rank at most d<sub>h</sub>, usually 128, no matter if n is a thousand or a million. Multi-head attention is basically many small low rank maps running side by side, each head only gets d<sub>h</sub> directions of "what counts as a match", which is a big part of why more heads helps.
+this one is hiding inside every attention head. a head scores n queries against n keys, but Q is n × d<sub>h</sub> and K is n × d<sub>h</sub>, so the n × n score matrix QK<sup>T</sup> has rank at most d<sub>h</sub>, usually 128, no matter if n is a thousand or a million. multi-head attention is basically many small low rank maps running side by side, each head only gets d<sub>h</sub> directions of "what counts as a match", which is a big part of why more heads helps.
 
 <figure class="diagram"><a href="attention-lowrank.svg"><img src="attention-lowrank.svg" alt="Left, an attention head multiplies Q, n by d sub h, with K transposed, d sub h by n, so the n by n score matrix has rank at most d sub h, about 128, however long the sequence. Right, multi-head latent attention projects each hidden state h of width 7168 down to a latent c of width 512 and only caches c, with per-head up projections producing K and V, which can be folded into the query at decode time." loading="lazy"></a></figure>
 
 ### The LM head bottleneck
 
-the same argument shows up again at the very top of the model, which was kinda a lightbulb moment for me. The last layer turns a hidden state h of size d into logits over the whole vocabulary with one matrix, logits = W<sub>out</sub> h, so if you stack the logits for every possible context into one big matrix, it has rank at most d. With d around 4096 and a vocabulary of 100k+ tokens, the model literally cant express every possible pattern of next token probabilities, which [this paper](https://arxiv.org/abs/1711.03953) called the softmax bottleneck, and its why people keep poking at bigger or mixed output layers ( ͡° ͜ʖ ͡°)
+the same argument shows up again at the very top of the model. the last layer turns a hidden state h of size d into logits over the whole vocabulary with one matrix, logits = W<sub>out</sub> h, so if you stack the logits for every possible context into one big matrix, it has rank at most d. With d around 4096 and a vocabulary of 100k+ tokens (W<sub>out</sub> has a row for every token in the vocabulary), the model literally cant express every possible pattern of next token probabilities, which [this paper](https://arxiv.org/abs/1711.03953) called the softmax bottleneck, and its why people keep poking at bigger or mixed output layers ( ͡° ͜ʖ ͡°)
 
 ### MLA
 
@@ -110,11 +110,11 @@ the same argument shows up again at the very top of the model, which was kinda a
 
 ### LoRA
 
-[LoRA](https://arxiv.org/abs/2106.09685) is how most of us fine-tune big models, and its a decomposition hiding in plain sight. it starts from a pretty simple question, when you fine-tune a model for a new task, how complicated is the change to each weight matrix really? and the paper bets its not very complicated at all.
+[LoRA](https://arxiv.org/abs/2106.09685) is how most of us fine-tune big models, and its a decomposition hiding in plain sight. it starts from a pretty simple question, when you fine-tune a model for a new task, how complicated is the change to each weight matrix really? and the paper bets its not very complicated at all!
 
 > We hypothesize that the change in weights during model adaptation also has a low "intrinsic rank"
 
-rank is just the number of independent directions a matrix can push along, nothing fancier. A d × d matrix could in principle use all d of them, but a rank r matrix is always a sum of r rank-one layers, a column times a row each, exactly like the picture layers above. Stack those r columns side by side and you get B, which is d × r, stack the r rows and you get A, which is r × d, so any rank r update can be written as ΔW = BA. thats literally the whole decomposition, and "low rank" just means r is tiny compared to d, like 16 vs 4096.
+rank is just the number of independent directions a matrix can push along, nothing fancy. A d × d matrix could in principle use all d of them, but a rank r matrix is always a sum of r rank-one layers, a column times a row each, exactly like the picture layers above. Stack those r columns side by side and you get B, which is d × r, stack the r rows and you get A, which is r × d, so any rank r update can be written as ΔW = BA. thats literally the whole decomposition, and "low rank" just means r is tiny compared to d, like 16 vs 4096.
 
 <figure class="diagram"><a href="lora-rank.svg"><img src="lora-rank.svg" alt="Top, a d by d update Delta W written as a sum of r rank-one terms u1 v1 transpose plus u2 v2 transpose plus up to u sub r v sub r transpose. Each term is drawn as a thin column u times a thin row v transpose giving a full square whose every row is a multiple of v transpose. Bottom, stacking the r columns side by side gives B of size d by r, and stacking the r rows gives A of size r by d, so Delta W equals B A equals the sum of u sub i v sub i transpose. Any rank r matrix can be written this way, and r is the fewest terms that work, which is what rank r means. Side note, Delta W x always lands in the span of u1 to u sub r, so the update can push in only r directions, for example d 4096 and r 16." loading="lazy"></a></figure>
 
@@ -170,10 +170,6 @@ def newton_schulz(G, steps=5):
 ```
 
 The coefficients are tuned for speed, so σ ends up somewhere around 0.7 to 1.2 instead of exactly 1, which is totally fine for training (◕‿◕)
-
-### Shampoo and SOAP
-
-Muon has an older, heavier cousin, and the maths connecting them is lowkey beautiful. [Shampoo](https://arxiv.org/abs/1802.09568) keeps 2 small curvature matrices per weight, L = Σ GG<sup>T</sup> for the rows and R = Σ G<sup>T</sup>G for the columns, a Kronecker factorisation of the full curvature that would otherwise be impossibly big, and steps along L<sup>−1/4</sup> G R<sup>−1/4</sup>, which needs the eigendecomposition of L and R. the fun bit, if you drop the history and use only the current G, then L = UΣ²U<sup>T</sup> and R = VΣ²V<sup>T</sup>, and the update collapses to UΣ<sup>−1/2</sup>ΣΣ<sup>−1/2</sup>V<sup>T</sup> = UV<sup>T</sup>, which is exactly Muon (ﾉ◕ヮ◕)ﾉ [SOAP](https://arxiv.org/abs/2409.11321) runs Adam inside Shampoo's eigenbasis, and both show up in large training runs that want a stronger optimizer than AdamW.
 
 ## Diagonal
 
