@@ -9,7 +9,7 @@ description = "A tour of attention variants from classic softmax attention throu
 tags = ["transformers", "attention", "ml", "llm"]
 +++
 
-Well, we had a bomb of Kimi K3 launch, and I writing this after going through it. So, we will trace this pokemon evolution.
+Well, we had a bomb of Kimi K3 launch, and i am writing this after going through it. so, we are gonna trace this pokemon evolution.
 
 ## Basics
 
@@ -52,9 +52,9 @@ Once the final hidden-state matrix is produced, the language model head maps it 
 
 ## There is a variety!
 
-Linear Attention is not a variant of Self-Attention. I used to think that cuz i am a dumbass so clarifying here. MLA (DeepSeek) is still softmax-based but uses low-rank projections. The hybrid models like Kimi K3 or Qwen3 mix both.
+Linear Attention is not a variant of Self-Attention. I used to think that cuz i am a dumbass so clarifying here ¯\\\_(ツ)\_/¯ MLA (DeepSeek) is still softmax-based but uses low-rank projections. The hybrid models like Kimi K3 or Qwen3 mix both.
 
-it's a fundamentally different formulation that replaces the softmax based attention mechanism entirely.
+its a fundamentally different formulation that replaces the softmax based attention mechanism entirely.
 
 > Attention = softmax(QK^T / √d) V # O(n²) - must compute full n×n matrix
 > Attention = φ(Q)(φ(K)^T V) # O(n) - associativity trick
@@ -123,7 +123,7 @@ Memory is the bottleneck in inference :
 * For every single token generated, the model must stream billions of parameters (weights) through the memory bus. The GPU spends more time moving data in and out of memory than doing actual mathematical calculations.
 * The KV cache stores the context and history of a prompt. Longer prompts and agentic workflows require exponentially more space, which reduces concurrent request capacity and limits batch sizes
 
-Each layer is an MLP on top of attention. The MLP is O(Nd²), Attention is O(N²d), The KV cache that attention writes is O(Nd). And things get even more complex if you add chain of thought and all.
+Each layer is an MLP on top of attention. The MLP is O(Nd²), Attention is O(N²d), The KV cache that attention writes is O(Nd). And ofc things get even more complex if you add chain of thought and all.
 
 <figure class="diagram"><a href="encoder-costs.svg"><img src="encoder-costs.svg" alt="A transformer stack - MLP at O(Nd²), attention at O(N²d), and a KV cache at O(Nd)" loading="lazy"></a></figure>
 
@@ -133,9 +133,9 @@ At 4k tokens with hidden_size=2048, the compute breakdown per transformer layer 
 * Feed-Forward Network (FFN): ~130 GFLOPs (two matmuls: up-proj and down-proj through a 4x expansion)
 * Attention (including QKV projections): ~70 GFLOPs
 
-The quadratic Q@K^T attention itself is only ~2 GFLOPs (4000² × 64 per head × num_heads). That's a tiny fraction. The rest of attention's cost is the linear projections (Q, K, V, O), which are the same regardless of whether you use full attention, linear attention, Mamba, or anything else.
+The quadratic Q@K^T attention itself is only ~2 GFLOPs (4000² × 64 per head × num_heads). Thats a tiny fraction. The rest of attention's cost is the linear projections (Q, K, V, O), which are the same regardless of whether you use full attention, linear attention, Mamba, or anything else.
 
-so, at sequence lengths below ~8k tokens, the attention pattern barely matters. The FFN dominates. Linear attention, sliding window, sparse patterns, they all optimize the O(n²) part which isn't the bottleneck. The O(n × d × 4d) FFN is. This changes above ~16k tokens where the quadratic attention term starts dominating
+so, at sequence lengths below ~8k tokens, the attention pattern barely matters. The FFN dominates. Linear attention, sliding window, sparse patterns, they all optimize the O(n²) part which isnt even the bottleneck. The O(n × d × 4d) FFN is. This changes above ~16k tokens where the quadratic attention term starts dominating
 
 ## Softmax Magic 
 
@@ -161,7 +161,7 @@ weights = softmax(scores, dim=-1)  # needs full row to normalize
 output = weights @ V     # n×d
                          # Total: O(n²·d)
 ```
-The softmax sits between the two matrix multiplications. You can't skip computing the n×n scores matrix because softmax needs all n scores in each row to produce each normalized weight.
+The softmax sits right between the 2 matrix multiplications. You can't skip computing the n×n scores matrix because softmax needs all n scores in each row to produce each normalized weight.
 
 ```python
 # Standard softmax attention (for comparison)
@@ -219,7 +219,7 @@ The diagram shows the progression. In MHA every head has its own K and V. In GQA
 
 It's almost like Self-Attension. Just that Vi and Ki (i being used by each head) is not required. We can use same set of K and V across heads. So, just one K and one V tensor shared across all heads. Thus, [one head is all you need!](https://arxiv.org/pdf/1911.02150) So, a great optimization wrt to amount of data that would be required to be loaded via HBM. As the KV is cached as well, we need much less cache. Awesome! Less memory pressure (so you can batch more) and faster decoding on inference. But, there is a small accuracy drop as we have few params. Also, you have to train the model with MQA, can't just a MHA trained model and use MQA on inference. And, no Tensor parallelism as then we will kinda defeat the purpose by having KV replicated across clusters. 
 
-The tradeoff is clear. MQA gives you efficiency by sharing keys and values but you lose some of the nuanced token level interactions that separate heads would capture. Each head still has its own queries so it can focus on different aspects of the input but the shared keys and values mean less diversity in what gets attended to.
+The tradeoff is clear. MQA gives you efficiency by sharing keys and values but you kinda lose some of the nuanced token level interactions that seperate heads would capture. Each head still has its own queries so it can focus on different aspects of the input but the shared keys and values mean less diversity in what gets attended to.
 
 You can [refer Falcon 7B for reference for MQA](https://github.com/huggingface/transformers/blob/f208766a6551d381475cd8eeed1256f9a5af7b65/src/transformers/models/falcon/modeling_falcon.py#L274)
 
@@ -227,11 +227,11 @@ You can [refer Falcon 7B for reference for MQA](https://github.com/huggingface/t
 
 Well, it's between MHA and MQA. Just adding another hyparam to the equation, pairing up (K, V) to some heads. This gives best of both world, a nice compromise balance between speed and accuracy.  4 and 8 were quite good. Interesting thing here is that MHA models can be uptrained (not really fine-tuning, just an upgrade) to GQA.  And clearly a better fit to tensor parallelism. 
 
-The way it works is that input queries get divided into groups. For each group a shared set of key and value representations is computed. Attention scores are calculated between the grouped queries and the shared key representations. The final output is a weighted sum of the shared value representations based on those attention scores. Then outputs of all query groups get combined to produce the final representation.
+basically, the input queries get divided into groups. For each group a shared set of key and value representations is computed. Attention scores are calculated between the grouped queries and the shared key representations. The final output is a weighted sum of the shared value representations based on those attention scores. Then outputs of all query groups get combined to produce the final representation.
 
 GQA scales more effectively with sequence length than MHA. Llama and Mistral both use it. The grouping preserves more diversity than MQA while still being more efficient than full MHA.
 
-The number to remember is that the KV cache scales with the number of K/V heads, not query heads. With 32 layers, head dim 128, fp16 and a 128k token context, 32 KV heads (plain MHA) need about 69 GB per sequence, 8 KV heads (GQA) about 17 GB, and 1 KV head (MQA) a bit over 2 GB.
+The number to remember is that the KV cache scales with the number of K/V heads, not query heads. With 32 layers, head dim 128, fp16 and a 128k token context, 32 KV heads (plain MHA) need about 69 GB per sequence (ಠ_ಠ), 8 KV heads (GQA) about 17 GB, and 1 KV head (MQA) a bit over 2 GB.
 ```python
 def kv_cache_bytes(layers, kv_heads, head_dim, tokens, bytes_per=2):
     return 2 * layers * kv_heads * head_dim * tokens * bytes_per   # 2 for K and V
@@ -240,7 +240,7 @@ kv_cache_bytes(32, 32, 128, 131072) / 1e9   # MHA  ~68.7 GB
 kv_cache_bytes(32,  8, 128, 131072) / 1e9   # GQA  ~17.2 GB
 kv_cache_bytes(32,  1, 128, 131072) / 1e9   # MQA  ~2.1 GB
 ```
-None of this touches the quadratic prefill, these only shrink what you store and stream during decoding.
+btw none of this touches the quadratic prefill, these only shrink what you store and stream during decoding.
 
 This can be [referenced from Llama 2](https://github.com/huggingface/transformers/blob/f208766a6551d381475cd8eeed1256f9a5af7b65/src/transformers/models/llama/modeling_llama.py#L209)
 
@@ -250,9 +250,9 @@ In vanilla attention, we compute attention score from all token, and at inferenc
 
 Sliding window is just one type of sparse attention pattern. There are others worth knowing about. Strided attention has each token attend to every kth token which is useful for capturing periodic patterns. Reformer uses locality sensitive hashing to cluster similar queries and keys into buckets so queries only attend to keys in the same bucket giving O(n log n) complexity. BigBird combines random attention with local attention with global attention. Longformer uses local sliding window attention with task specific global attention where some tokens like CLS attend to all tokens while others use local attention.
 
-The tradeoff with sparse patterns is loss of global context. Fixed patterns may miss long range dependencies. Choosing the right sparsity pattern is task dependent. But for long sequences the memory savings are worth it. Reformer can handle 64K tokens. Longformer works well for summarizing legal contracts or books.
+The tradeoff with sparse patterns is loss of global context. Fixed patterns may miss long range dependencies. Choosing the right sparsity pattern is task dependent. But for long sequences the memory savings are worth it imo. Reformer can handle 64K tokens. Longformer works well for summarizing legal contracts or books.
 
-I find it useful to split sparse attention into 2 camps. Fixed patterns decide ahead of time which pairs can talk, a window around each token, every k-th token further back ([strided](https://arxiv.org/abs/1904.10509)), or a few global tokens that everybody can see. Content-picked patterns decide per query, using the tokens themselves.
+i find it useful to split sparse attention into 2 camps. Fixed patterns decide ahead of time which pairs can talk, a window around each token, every k-th token further back ([strided](https://arxiv.org/abs/1904.10509)), or a few global tokens that everybody can see. Content-picked patterns decide per query, using the tokens themselves.
 
 <figure class="diagram"><a href="sparse-patterns.svg"><img src="sparse-patterns.svg" alt="Six causal attention masks, dense, sliding window, dilated or strided, window plus global tokens, window plus global plus random, and picked by content." loading="lazy"></a></figure>
 
@@ -279,7 +279,7 @@ You can refer [Mistral 7B paper](https://arxiv.org/pdf/2310.06825) and reference
 
 ### Flash Attenstion
 
-As we know, HBM memory is slower to on-GPU memory. Wouldn't it be better to run the Self-Attension computation on GPU itself (with minimal HBM accesses)? Thats exactly what flash attention does.
+As we know, HBM memory is slower to on-GPU memory. Wouldnt you wanna run the Self-Attension computation on GPU itself (with minimal HBM accesses)? Thats exactly what flash attention does.
 
 The key insight is understanding the GPU memory hierarchy. Small SRAM has extremely high bandwidth around 19 TB/s but limited size around 20MB. HBM has higher capacity around 40GB but lower bandwidth around 1.5 TB/s. CPU DRAM has massive capacity over 1TB but much slower bandwidth around 12.8 GB/s. Flash Attention exploits this hierarchy by keeping intermediate results in fast SRAM instead of writing them to slow HBM.
 
@@ -293,13 +293,13 @@ And, parallize over batch size and number of heads.
 Taking N as sequence length, d as embedding length and M as size of SRAM (d<=M<=Nd),
 Flash Attention requires O(N^2^d^2^M^-1^) HBM accesses which still looks quadratic. But if M=N, then its O(Nd^2) HBM accesses, so linear wrt sequence length. This optimizes for forward and backward passes, so accelerate training. 
 
-The tiling strategy is clever. It divides Q, K, V into blocks sized to fit GPU SRAM. The outer loop loads blocks of K and V from slow HBM into fast SRAM. The inner loop processes Q blocks against the loaded K and V blocks. This enables processing sequences up to 4x longer than conventional attention because you never materialize the full N by N attention matrix.
+ngl the tiling strategy is pretty clever. It divides Q, K, V into blocks sized to fit GPU SRAM. The outer loop loads blocks of K and V from slow HBM into fast SRAM. The inner loop processes Q blocks against the loaded K and V blocks. This enables processing sequences up to 4x longer than conventional attention because you never materialize the full N by N attention matrix.
 
 The fused kernel execution replaces the traditional multi step attention with a unified operation. It combines matrix multiply then scaling then masking then softmax then dropout then matrix multiply into one CUDA kernel. Intermediate results like QK transpose and softmax outputs stay in SRAM and registers. Only final attention outputs get written to HBM. This reduces HBM accesses by 10 to 20x compared to standard PyTorch implementations.
 
 Later, there was FlashAttension-2 that did some rewriting to reduce number of non-matmul operations to maximize GPU throughput. Also, it optimize operations for Multi-Query Attention and Grouped-Query Attention. Even more sequence parallelism. Its over staggering 9x faster than standard attention. 
 
-The part that makes the tiling legal is [online softmax](https://arxiv.org/abs/1805.02867). You dont need the whole row to normalize, you keep a running max and a running sum per query, and when a new block brings a bigger max you rescale what you already have.
+The part that makes the tiling legal is [online softmax](https://arxiv.org/abs/1805.02867). You dont need the whole row to normalize, you keep a running max and a running sum per query, and when a new block brings a bigger max you rescale what you already have (◕‿◕)
 ```python
 m, l, o = -inf, 0.0, 0.0                 # running max, running sum, running output (per query row)
 for k_blk, v_blk in blocks:
@@ -384,7 +384,7 @@ k_1 ── φ(k_1) ──┘
 ```
 With softmax, the denominator Σ exp(q·k_j) couples everything. Without it, each (q, k, v) triplet can be processed independently and accumulated into a running state.
 
-The coupling in softmax gave it expressiveness. the competition between keys (via normalization) lets the model express "attend to this, not that" patterns sharply. Linear attention loses this competitive dynamic, which is why it's less expressive but more efficient.
+The coupling in softmax gave it expressiveness. the competition between keys (via normalization) lets the model express "attend to this, not that" patterns sharply. Linear attention loses this competitive dynamic, which is why its less expressive but more efficient.
 
 ### Linear Attention
 
@@ -402,7 +402,7 @@ Linear:   Attention = φ(Q)(φ(K)^T V)           # associativity trick
 <figure class="diagram"><a href="linear-attention.svg"><img src="linear-attention.svg" alt="The softmax path is crossed out. No softmax of QK transpose V, and no row-wise softmax. Linear attention approximates that mix with phi of Q times the low-rank product of phi of K transpose and V." loading="lazy"></a></figure>
 > φ(Q) reads φ(K)ᵀV instead. That product is the low-rank stand-in for the n×n scores. a short wide matrix x the values.
 
-I had an obvious question, why ELU+1 is used as the feature map and how linear attention still preserves the attention contract despite removing softmax? Both softmax and linear attention preserve the same fundamental contract, they just implement it differently:
+i had an obvious question, why ELU+1 is used as the feature map and how linear attention still preserves the attention contract despite removing softmax? Both softmax and linear attention preserve the same fundamental contract, they just implement it differently:
 1. Make QK scores non-negative - Attention weights can't be negative (obviously). Softmax uses exp(x) which is always positive. Linear attention uses ELU+1, since ELU(x) ≥ -1 for all x, adding 1 guarantees non-negativity.
 2. Normalize by dividing by sum - We still divide by Σ φ(q)·φ(k_j) to get proper weights. This is often omitted from diagrams but it's there.
 3. Compute weighted average of values - Same as softmax
@@ -591,7 +591,7 @@ This is analogous to LSTM's forget gate. it lets the model learn when to forget 
 
 ### RetNet
 
-While DeltaNet was figuring out the delta rule, Microsoft was working on a different angle. [RetNet](https://arxiv.org/abs/2307.08621) (Retentive Network) came out in 2023 with a bold claim, they literally called it a successor to Transformer.
+While DeltaNet was figuring out the delta rule, Microsoft was working on a different angle. [RetNet](https://arxiv.org/abs/2307.08621) (Retentive Network) came out in 2023 with a bold claim, they literally called it a successor to Transformer lol.
 
 The core idea is the retention mechanism, which is basically linear attention with exponential decay. Instead of the ELU+1 feature map, RetNet uses a decay factor γ that makes older tokens contribute less:
 
@@ -614,7 +614,7 @@ In practice, RetNet showed up in Microsoft's TorchScale library and influenced l
 
 ### RWKV
 
-[RWKV](https://arxiv.org/abs/2305.13048) is the weird one. It's not quite attention, not quite an RNN, but somehow both. The name comes from its four main parameters, Receptance, Weight, Key, Value.
+[RWKV](https://arxiv.org/abs/2305.13048) is the weird one ( ͡° ͜ʖ ͡°) Its not quite attention, not quite an RNN, but somehow both. The name comes from its four main parameters, Receptance, Weight, Key, Value.
 
 The project started as a community effort by BlinkDL and grew into something surprisingly capable. RWKV-4 was the first version that really worked, scaling up to 14B parameters - the largest dense RNN ever trained at the time.
 
@@ -691,7 +691,7 @@ The cost splits into two parts:
 * Fixed: 2Ld² for state updates (doesn't depend on C)
 * Growing: 2LCd for the within-chunk attention matrices
 
-Setting C=N recovers full O(N²) attention. Setting C=1 gives pure sequential linear attention. In practice, C=64 or C=128 works well because that's the granularity where tensor cores (UMMA instructions) operate efficiently.
+Setting C=N recovers full O(N²) attention. Setting C=1 gives pure sequential linear attention. In practice, C=64 or C=128 works well cuz thats the granularity where tensor cores (UMMA instructions) operate efficiently.
 
 #### Chunking DeltaNet is Harder
 
@@ -704,7 +704,7 @@ u_i = beta * (v - v_old)
 
 You can't batch this naively. The paper's solution is a mathematical reparameterization that rewrites the delta update as a matrix recurrence with Householder-like transition matrices. This allows computing all C deltas within a chunk simultaneously using a forward substitution trick.
 
-I won't pretend I understood this tbh. It took me hours to grasp a little. The key insight is that the sequential dependency can be "unrolled" into a form where you solve a triangular system once per chunk, then everything else parallelizes.
+i wont pretend i understood this tbh, it took me hours to grasp even a little (╯°□°)╯︵ ┻━┻ The key insight is that the sequential dependency can be "unrolled" into a form where you solve a triangular system once per chunk, then everything else parallelizes.
 
 The full chunked DeltaNet forward pass looks something like:
 ```python
@@ -767,7 +767,7 @@ Why does this matter? The D×D state matrix has limited capacity. With a single 
 
 ## Kimi Linear
 
-This was Moonshot AI's approach before K3. The idea was simple, if softmax attention is expensive at long contexts and linear attention loses expressiveness, why not use both?
+This was Moonshot AI's approach before K3. The idea was pretty simple tbh, if softmax attention is expensive at long contexts and linear attention loses expressivness, why not use both?
 
 [Kimi Linear](https://arxiv.org/abs/2510.26692) made a bold claim :
 > We introduce Kimi Linear, a hybrid linear attention architecture that, for the first time, outperforms full attention under fair comparisons across various scenarios—including short-context, long-context, and reinforcement learning (RL) scaling regimes.
@@ -777,7 +777,7 @@ They used a hybrid architecture:
 The intuition is that early layers do broad gathering of information across the context, while later layers do precise reasoning that benefits from softmax's sharp attention patterns.
 
 
-Kimi Linear doesn't use KDA alone. It interleaves KDA layers with Multi-Head Latent Attention (MLA) layers in a 3:1 ratio. The obvious question that would come to anyones mind is why MLA? MLA (from DeepSeek) is a softmax-based attention that uses low-rank projections to reduce KV cache size. By mixing KDA (linear, O(1) state) with MLA (softmax, but compressed), Kimi Linear gets:
+Kimi Linear doesnt use KDA alone. It interleaves KDA layers with Multi-Head Latent Attention (MLA) layers in a 3:1 ratio. The obvious question that would come to anyones mind is why MLA? MLA (from DeepSeek) is a softmax-based attention that uses low-rank projections to reduce KV cache size. By mixing KDA (linear, O(1) state) with MLA (softmax, but compressed), Kimi Linear gets:
 * 75% reduction in KV cache compared to full MLA
 * Up to 6× decoding throughput at 1M context length
 * Better quality than pure MLA on benchmarks
@@ -796,7 +796,7 @@ The activation percentage tells you how much of the model actually runs per toke
 * Inkling (Thinking Machines): 3.1% activation  
 * Nemotron 3 Ultra (NVIDIA): 4.3% activation
 
-K3 is currently the biggest open MoE model, but what's more impressive is the small activation ratio. Lower activation means faster inference and lower memory bandwidth requirements. The 1.8% figure means K3 activates roughly half the proportion of parameters that competitors do, while still achieving competitive quality.
+K3 is the biggest open MoE model rn, but what's more impressive is the small activation ratio. Lower activation means faster inference and lower memory bandwidth requirements. The 1.8% figure means K3 activates roughly half the proportion of parameters that competitors do, while still achieving competitive quality.
 
 The scaling from K2 to K3 tells the story:
 
@@ -810,7 +810,7 @@ Previous hybrid approaches (like the early Kimi experiments) stacked linear and 
 
 ## Kimi K3
 
-K3 scales the Kimi Linear architecture to 2.8 trillion parameters with 104 billion activated (it's an MoE model). To put that in perspective: one K3 contains roughly 22,580 GPT-2 models worth of parameters.
+K3 scales the Kimi Linear architecture to 2.8 trillion parameters with 104 billion activated (it's an MoE model). To put that in perspective, one K3 contains roughly 22,580 GPT-2 models worth of parameters (゜ロ゜)
 But the interesting part isn't the scale. It's what they scaled. K3 uses the same KDA + MLA hybrid from Kimi Linear, but with several additions:
 
 <figure class="diagram"><a href="kimi-k3-architecture.png"><img src="kimi-k3-architecture.png" alt="Kimi K3 architecture" loading="lazy"></a></figure>
@@ -844,7 +844,7 @@ Each step adds capacity to address a concrete limitation in the preceding system
 
 ## Small knobs that ride along
 
-These are not new attention mechanisms, they get bolted onto almost all of the above, and some of them matter more than the big switches.
+These are not new attention mechanisms, they get bolted onto almost all of the above, and tbh some of them matter more than the big switches.
 
 | knob | examples | what it does |
 | --- | --- | --- |
@@ -855,7 +855,7 @@ These are not new attention mechanisms, they get bolted onto almost all of the a
 | sinks | [StreamingLLM](https://arxiv.org/abs/2309.17453) | keeps the first few tokens that soak up attention mass, so you can evict the rest |
 | two maps | [Differential attention](https://arxiv.org/abs/2410.05258) | subtracts one attention map from another to cancel noise |
 
-RoPE deserves the extra look, because how you handle position decides how well a model stretches to longer contexts and whether old cache entries are still valid after you change it.
+RoPE deserves the extra look, cuz how you handle position decides how well a model stretches to longer contexts and whether old cache entries are still valid after you change it.
 ```python
 def rope(x, pos, base=10000):
     # x: (..., d) with d even, pos: (...,) positions
@@ -885,7 +885,7 @@ A fancier way of making the models' output more creative
 
 ## hybrid attention models need their kernels
 
-The code example I have shared shows the naive sequential loop for clarity. In practice, you'd use chunked parallel computation (which is what flash linear attention kernels do). The sequential form is pedagogically useful but would be slow without proper kernelization.
+The code example i have shared shows the naive sequential loop for clarity. In practice, you'd use chunked parallel computation (which is what flash linear attention kernels do). The sequential form is pedagogically useful but would be slow without proper kernelization.
 
 K3 demonstrates that linear attention variants can scale to frontier model sizes when combined thoughtfully with softmax attention. The hybrid approach isn't a compromise, it's genuinely better than either pure approach for long-context workloads. The catch? You need the kernels. All of this efficiency is theoretical without optimized CUDA implementations. Moonshot open-sourced their KDA kernel and vLLM integration, which is why Kimi Linear actually achieves the claimed speedups in practice.
 
