@@ -63,7 +63,7 @@ export function mount(figure) {
       : 'each option is asked on its own, only “positive” scores like a winner';
     seg.set(state);
   };
-  const seg = segmented(bar, [['all', 'all three options'], ['del', `delete “${ex.right}”`]], 'all', v => { clearTimeout(auto); io.disconnect(); show(v); }, 'which options');
+  const seg = segmented(bar, [['all', 'all 3 options'], ['del', `delete “${ex.right}”`]], 'all', v => { clearTimeout(auto); io.disconnect(); show(v); }, 'which options');
   // land on all three, then delete the right answer once, 1.2 s after the figure comes into view (no motion: start deleted)
   const io = new IntersectionObserver(es => {
     if (!es.some(e => e.isIntersecting)) return;

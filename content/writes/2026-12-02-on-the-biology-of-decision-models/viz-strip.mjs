@@ -47,7 +47,7 @@ export function mount(figure) {
       });
       const ay = oy + ph - 10;
       sk.line(x0, ay, x1, ay, {stroke: 'var(--sd-line)', width: 1, rough: .3, seed: 50 + pi});
-      P.ticks.forEach(([v, t]) => sk.text(X(v), ay + 13, t, {anchor: 'middle', hand: false, size: 10, color: muted}));
+      P.ticks.forEach(([v, t]) => sk.text(X(v), ay + 13, t, {anchor: v === P.hi ? 'end' : v === P.lo ? 'start' : 'middle', hand: false, size: 10, color: muted}));
     });
     return wide ? ph + 22 : 2 * ph + 56;
   }

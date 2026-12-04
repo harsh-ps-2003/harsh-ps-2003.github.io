@@ -10,7 +10,7 @@ export function mount(figure) {
   let tab = 'swap';
   let alphaIdx = 3; // default alpha = +2.0 (best ECE)
 
-  figure.append(el('p', {class: 'sd-kicker', text: 'cross-lab brain transplants'}));
+  figure.append(el('p', {class: 'sd-kicker', text: 'brain transplants between models'}));
   const bar = el('div', {class: 'xs-bar'});
   const tabSeg = segmented(bar, [
     ['swap', 'decision swap (2B → 4B)'],
@@ -37,7 +37,7 @@ export function mount(figure) {
 
   function updateNote() {
     if (tab === 'swap') {
-      note.textContent = 'GLiDE-2B (bidirectional, code rows) and kev-4b (causal, pointer head) come from different labs and sizes. Map GLiDE-2B’s option-end vectors into kev-4b at 75% depth and kev-4b adopts GLiDE-2B’s answer on 95% of disagreements.';
+      note.textContent = 'GLiDE-2B (bidirectional, code rows) and kev-4b (causal, pointer head) come from a lab and from one person, at different sizes. Map GLiDE-2B’s option-end vectors into kev-4b at 75% depth and kev-4b adopts GLiDE-2B’s answer on 95% of disagreements.';
     } else {
       const d = XSWAP.doubt.alphas[alphaIdx];
       note.textContent = `Injecting Base Labs’ orthogonal Doubt Vector at α = ${d.a > 0 ? '+' + d.a : d.a} dials Fastino GLiDE-9B’s mean confidence to ${(d.conf * 100).toFixed(1)}% (ECE ${d.ece.toFixed(3)}) while keeping accuracy locked at ${(d.acc * 100).toFixed(1)}% with zero flipped answers.`;
@@ -93,7 +93,7 @@ function drawSwap(svg, W) {
   });
 
   y += rows.length * 30 + 10;
-  sk.text(0, y, wide ? 'different labs, sizes, and heads speak the same linear decision language' : 'one shared decision subspace across labs', {size: wide ? 14 : 12.8, color: ink});
+  sk.text(0, y, wide ? 'different creators, sizes and heads, one shared linear decision language' : 'one shared decision subspace across models', {size: wide ? 14 : 12.8, color: ink});
   return y + 18;
 }
 

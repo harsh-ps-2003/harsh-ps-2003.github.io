@@ -50,10 +50,10 @@ function draw(svg, W, sc, setPaint) {
   const dx = W - dlaW - 2;
   sk.text(dx, 10, narrow ? 'writes u' : 'share of the score', {hand: false, size: 10.5, color: muted});
   sk.text(dx, 26, narrow ? '' : 'written by the layer', {hand: false, size: 10.5, color: muted});
-  const dmax = Math.max(...R.dla);
+  const dmax = Math.max(...R.dla), rowLab = [], dlaLab = [];
   for (let l = 0; l < L; l++) {
     const y = Y(l), attn = F.attn.includes(l);
-    if (!narrow || l % 4 === 3 || l === 0) sk.text(gut - 6, y + rowH / 2, narrow ? String(l) : `${attn ? 'attn' : 'ΔNet'} ${l}`, {anchor: 'end', hand: false, size: 9, color: attn ? cool : 'var(--sd-faint)', weight: attn ? 600 : undefined});
+    if (!narrow || l % 4 === 3 || l === 0) rowLab[l] = sk.text(gut - 6, y + rowH / 2, narrow ? String(l) : `${attn ? 'attn' : 'ΔNet'} ${l}`, {anchor: 'end', hand: false, size: 9, color: attn ? cool : 'var(--sd-faint)', weight: attn ? 600 : undefined});
     COLS.forEach((c, i) => {
       const v = Math.max(0, Math.min(1, MEAN[c.key][l])), x = X(i) + 3, w = colW - 6;
       if (v > .015) sk.box(x, y + 1, w, rowH - 2, {r: 3, fill: hot, stroke: 'none', fillStyle: 'solid', rough: .3, seed: 3000 + l * 10 + i}).setAttribute('opacity', String(.12 + .88 * v));
@@ -61,7 +61,7 @@ function draw(svg, W, sc, setPaint) {
     });
     const d = Math.max(0, R.dla[l]);
     if (d > .004) sk.box(dx, y + 2, Math.max(3, d / dmax * (dlaW - 34)), rowH - 4, {r: 2, fill: cool, stroke: cool, fillStyle: 'solid', rough: .3, seed: 7000 + l});
-    if (d >= .05) sk.text(dx + d / dmax * (dlaW - 34) + 4, y + rowH / 2, `${Math.round(d * 100)}%`, {hand: false, size: 9, color: muted});
+    if (d >= .05) dlaLab[l] = sk.text(dx + d / dmax * (dlaW - 34) + 4, y + rowH / 2, `${Math.round(d * 100)}%`, {hand: false, size: 9, color: muted});
   }
   const by = Y(0) + rowH + 14;
   if (!narrow) COLS.forEach((c, i) => sk.text(X(i) + colW / 2, by, c.eg, {anchor: 'middle', size: 11.5, color: muted}));
@@ -78,6 +78,7 @@ function draw(svg, W, sc, setPaint) {
   svg.append(layer);
   setPaint(l => {
     attrs(row, {style: `transform: translate(0px, ${Y(l)}px)`});
+    [rowLab, dlaLab].forEach(a => a.forEach((t, j) => t && t.setAttribute('opacity', j === l ? 0 : 1)));
     attrs(name, {text: narrow ? String(l) : `${F.attn.includes(l) ? 'attn' : 'ΔNet'} ${l}`, style: `fill:${F.attn.includes(l) ? cool : 'var(--sd-ink)'}`});
     COLS.forEach((c, i) => attrs(cells[i], {text: pc(MEAN[c.key][l])}));
     const d = Math.max(0, R.dla[l]);

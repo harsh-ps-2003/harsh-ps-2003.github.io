@@ -48,7 +48,7 @@ export function mount(figure) {
 
   function updateNote() {
     if (tab === 'tug') {
-      note.textContent = 'Feed Ticket A into DeltaNet and Ticket B into Full Attention inside the exact same forward pass. DeltaNet owns recent retractions and short negation, while Full Attention takes over on distant clues buried 95 words back.';
+      note.textContent = 'Ticket A goes into DeltaNet and ticket B into full attention, inside the same forward pass. DeltaNet wins on recent retractions and short negation, full attention on clues buried 95 words back.';
     } else if (mode === 'full') {
       note.textContent = 'Both rival labs get this real ticket confidently wrong (97% and 89% YES). Click “full attention only” to see why.';
     } else if (mode === 'attn_only') {
@@ -75,7 +75,7 @@ function drawAutopsy(svg, W, mode) {
   const X = p => left + p * pw;
 
   let y = 16;
-  sans(left, y, 'probability of YES (wrong) — 50% threshold dashed', {color: ink, size: 10.2});
+  sans(left, y, wide ? 'chance it says YES (the wrong answer), 50% dashed' : 'chance of YES (wrong)', {color: ink, size: 10.2});
   y += 26;
 
   // 50% dashed line
@@ -110,12 +110,12 @@ function drawTug(svg, W) {
   const mono = (x, y, t, o = {}) => sk.text(x, y, t, {hand: false, size: 10.5, color: ink, cls: 'sd-mono', ...o});
 
   const left = wide ? 156 : 104;
-  const right = wide ? 44 : 20;
+  const right = wide ? 56 : 20;
   const pw = Math.max(120, W - left - right);
 
   let y = 16;
-  sk.text(left, y, '← DeltaNet wins', {size: 13.5, color: hot, weight: 700});
-  sk.text(left + pw, y, 'Full Attention wins →', {anchor: 'end', size: 13.5, color: good, weight: 700});
+  sk.text(left, y, wide ? '← DeltaNet wins' : '← DeltaNet', {size: wide ? 13.5 : 12.5, color: hot, weight: 700});
+  sk.text(left + pw, y, wide ? 'Full Attention wins →' : 'Attention →', {anchor: 'end', size: wide ? 13.5 : 12.5, color: good, weight: 700});
   y += 28;
 
   SPLITBRAIN.tug.forEach((row, i) => {
@@ -138,6 +138,8 @@ function drawTug(svg, W) {
   });
 
   y += SPLITBRAIN.tug.length * 50 + 10;
-  sk.text(0, y, wide ? 'DeltaNet handles recent edits and negation · Full Attention finds distant clues' : 'DeltaNet = recent edits · Attention = distant clues', {size: 13.5, color: ink});
-  return y + 18;
+  if (wide) { sk.text(0, y, 'DeltaNet handles recent edits and negation · Full Attention finds distant clues', {size: 13.5, color: ink}); return y + 18; }
+  sk.text(0, y, 'DeltaNet, recent edits and negation', {size: 12.5, color: ink});
+  sk.text(0, y + 20, 'Attention, clues far back in the text', {size: 12.5, color: ink});
+  return y + 38;
 }

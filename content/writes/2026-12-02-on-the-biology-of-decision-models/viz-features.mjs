@@ -19,7 +19,7 @@ const shade = (span, i) => {
 };
 
 export function mount(figure) {
-  figure.append(el('p', {class: 'sd-kicker', text: 'one ticket, four neurons'}));
+  figure.append(el('p', {class: 'sd-kicker', text: '1 ticket, 4 neurons'}));
   const leg = el('div', {class: 'dfe-legend'});
   NEURONS.forEach(n => {
     const c = el('div', {class: 'dfe-key'}); c.style.setProperty('--c', n.c);
@@ -59,7 +59,7 @@ export function mount(figure) {
     (part === 'ticket' ? ticket : part === 'question' ? question : line.firstChild).append(s);
   });
   figure.append(box);
-  figure.append(el('p', {class: 'dfe-read', text: 'All four push technical up and the other three down. Shading is where each neuron fires, the exclude neuron all over the losing options’ text.'}));
+  figure.append(el('p', {class: 'dfe-read', text: 'All 4 push technical up and the other 3 down. Shading is where each neuron fires, the exclude neuron all over the losing options’ text.'}));
   // the same neurons in ordinary text, one line
   const plain = el('div', {class: 'dfe-plain'});
   plain.append(el('span', {class: 'dfe-tag', text: 'the same neurons in ordinary text'}));

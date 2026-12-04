@@ -29,7 +29,7 @@ export function mount(figure) {
     describe: i => `${pick(i).label}: ` + ROWS.map(R => `${R.name} ${value(R, pick(i).row[R.key])}`).join(', '),
   });
   const view = canvas(stage, (svg, w) => draw(svg, w, sc, fn => { paint = fn; }));
-  view.svg.setAttribute('aria-label', 'Six measurements of the circuit as the adapter is scaled up from the plain base model to the shipped one. Use the left and right arrow keys to read them at each scale.');
+  view.svg.setAttribute('aria-label', '6 measurements of the circuit as the adapter is scaled up from the plain base model to the shipped one. Use the left and right arrow keys to read them at each scale.');
 }
 
 // point i of the guide, along the adapter path
@@ -71,7 +71,7 @@ function draw(svg, W, sc, setPaint) {
   });
   // x labels
   const yl = top + ROWS.length * rowH + 2;
-  path.forEach((p, i) => sans(X(i), yl, p.lambda === 0 ? '0' : String(p.lambda), {anchor: 'middle', size: 9.5}));
+  const xl = path.map((p, i) => sans(X(i), yl, p.lambda === 0 ? '0' : String(p.lambda), {anchor: 'middle', size: 9.5}));
   sans(px0, yl + 18, wide ? '× 0 is the plain base with the trained head, × 1 is as shipped' : '× 0 plain base, × 1 as shipped', {size: 10});
 
   // the guide, drawn last so it sits on top. Each part is a group moved with a transform, so it glides between points.
@@ -100,6 +100,7 @@ function draw(svg, W, sc, setPaint) {
       attrs(vals[ri], {text: value(ROWS[ri], p.row[ROWS[ri].key]), style: `fill:${color}`});
     });
     attrs(curText, {text: p.row.lambda === 0 ? '0' : String(p.row.lambda)});
+    xl.forEach((t, j) => t.setAttribute('opacity', j === p.k ? 0 : 1));
     const half = curText.getComputedTextLength() / 2 + 2;
     attrs(curBar, {x1: -half, x2: half, style: `stroke:${color}`});
     attrs(cur, {style: at(x, yl)});

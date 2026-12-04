@@ -5,7 +5,7 @@ import {sketch} from './sketch.mjs';
 import {GRAPH as G} from './dm-data.mjs';
 
 export function mount(figure) {
-  figure.append(el('p', {class: 'sd-kicker', text: 'swap two closing tokens and the answer swaps · 160 decisions'}));
+  figure.append(el('p', {class: 'sd-kicker', text: 'swap 2 closing tokens and the answer swaps · 160 decisions'}));
   const stage = el('div', {class: 'dw-stage'});
   figure.append(stage);
   canvas(stage, (svg, w) => draw(svg, w));
@@ -42,6 +42,7 @@ function draw(svg, W) {
     sk.text(left - 34, base + 53, 'random neurons of the same count, 0', {hand: false, size: 10, color: muted});
     return base + 60;
   }
-  sk.text(left, base + 38, `swap only the circuit’s top neurons at their own layers (${k} of 160), random neurons of the same count, 0`, {hand: false, size: 10.5, color: muted});
-  return base + 46;
+  sk.text(left, base + 38, `swap only the circuit’s top neurons at their own layers (${k} of 160),`, {hand: false, size: 10.5, color: muted});
+  sk.text(left, base + 54, 'random neurons of the same count, 0', {hand: false, size: 10.5, color: muted});
+  return base + 62;
 }

@@ -71,7 +71,7 @@ function draw(svg, W) {
   const bx = cx - cw / 2;
   const cbx = bx - 12, cbw = cw + 24;                   // the repeated-blocks container
   hand(mode === 3 ? cx : 2, 24, 'a decision model', {size: 24, color: cool, anchor: mode === 3 ? 'middle' : 'start'});
-  sans(mode === 3 ? cx : 2, 46, mode === 1 ? 'a pretrained LM, one pass, one logit per option' : 'a pretrained LM, one forward pass, one logit per option, nothing generated', {color: ink, size: 11, anchor: mode === 3 ? 'middle' : 'start'});
+  sans(mode === 3 ? cx : 2, 46, mode === 1 ? 'a pretrained base model, one pass, one logit per option' : 'a pretrained base model, one forward pass, one logit per option, nothing generated', {color: ink, size: 11, anchor: mode === 3 ? 'middle' : 'start'});
   let y = 84;
   // ---- head, top down ----
   hand(cx, y, 'p(option 1), …, p(option K)', {anchor: 'middle', size: 13.5}); const yOut = y;
@@ -162,7 +162,7 @@ function draw(svg, W) {
   const I = {
     readout: {...list('readout, one logit per option', READOUTS, hot), at: yLogit + 15},
     lora: {...lora, at: yFinal + 13},
-    attn: {...parts('gated attention, one layer in four', [
+    attn: {...parts('gated attention, 1 layer in 4', [
       ['each token makes a query, a key and a value', 'q_proj · k_proj · v_proj', true],
       ['it pulls in the tokens whose keys match its query', 'fewer key heads than query heads (GQA)'],
       ['a gate decides how much of that to keep', 'sigmoid gate from q_proj, then o_proj', true],
@@ -174,14 +174,14 @@ function draw(svg, W) {
       ['then squeezed back down', 'down_proj', true],
       ['home of the "yes", "true" and doubt neurons'],
     ]), at: dn.ffn},
-    dn: {...parts('Gated DeltaNet, three layers in four', [
+    dn: {...parts('Gated DeltaNet, 3 layers in 4', [
       ['reads the tokens one by one, left to right', 'in_proj_qkv, then a short conv', true],
       ['keeps one small memory per head, and never looks back'],
       ['each token fades the old memory a little', 'in_proj_a, decay α', true],
       ['then writes itself in, harder when it looks important', 'in_proj_b, write strength β', true],
       ['a gate on the way out', 'in_proj_z, then out_proj', true],
     ]), at: dn.mix},
-    bases: {...list('backbones', (mode === 1 ? [...BASES, ['the orange loop, two middle blocks run twice', 'GLiDE-9B']] : BASES).map(([t, w]) => [t, '', w]), cool), at: cTop + cH * .8, free: true},
+    bases: {...list('base models', (mode === 1 ? [...BASES, ['the orange loop, 2 middle blocks run twice', 'GLiDE-9B']] : BASES).map(([t, w]) => [t, '', w]), cool), at: cTop + cH * .8, free: true},
     layout: {...list('prompt layout', LAYOUTS.map(([t, w]) => [t, '', w]), cool), at: yPrompt},
   };
   // lay a column out: each item centred on what it explains when it can be, pushed down past the one above it

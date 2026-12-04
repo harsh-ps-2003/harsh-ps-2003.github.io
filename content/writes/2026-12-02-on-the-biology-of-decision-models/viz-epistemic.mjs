@@ -9,8 +9,8 @@ import {EPISTEMIC} from './dm-data.mjs';
 
 const NOTES = {
   clear: 'When the evidence is clear, softmax says 99.9% and mid-layer option scores agree cleanly (one option fires, the other stays at zero).',
-  redacted: 'Remove the evidence and softmax still averages 83% (and crosses 90% on over half of cases). Inside, neither option fires and Doubt Neuron L31 N9527 jumps sharply (AUROC 1.00).',
-  conflict: 'Put two opposite facts in the same chart and softmax still screams 99.8% confident. Inside at mid-depth, BOTH options fire simultaneously, separating contradiction from missing data at 100%.',
+  redacted: 'Remove the evidence and softmax still averages 83% (and crosses 90% on over 50% of cases). Inside, neither option fires and Doubt Neuron L31 N9527 jumps sharply (AUROC 1.00).',
+  conflict: 'Put 2 opposite facts in the same chart and softmax still screams 99.8% confident. Inside at mid-depth, BOTH options fire simultaneously, separating contradiction from missing data at 100%.',
 };
 
 export function mount(figure) {

@@ -31,7 +31,7 @@ function draw(svg, W, ex) {
   lines.forEach((l, i) => sk.text(2, 14 + i * 18, l, {size: wide ? 14 : 12.5}));
   const dy = (lines.length - 1) * 18;
   sk.text(2, 34 + dy, ex.question, {hand: false, size: 11, color: muted});
-  const pw = wide ? (W - 30) / 2 : W - 4, ph = 150;
+  const pw = wide ? (W - 30) / 2 : W - 4, ph = 170;
   [false, true].forEach((del, pi) => {
     const ox = wide ? 2 + pi * (pw + 26) : 2, oy = (wide ? 56 : 56 + pi * (ph + 16)) + dy;
     sk.box(ox, oy, pw, ph, {fill: 'var(--sd-card)', stroke: 'var(--sd-line)', r: 12, rough: .6, seed: 5 + pi});
@@ -40,7 +40,7 @@ function draw(svg, W, ex) {
     const bx = ox + 86, bw = pw * .36, lx = bx + bw + 46, lw = ox + pw - lx - 14, lo = -6, hi = 3;
     const X = v => lx + (v - lo) / (hi - lo) * lw;
     sk.text(bx, oy + 40, 'percentage', {hand: false, size: 10, color: muted});
-    sk.text(lx, oy + 40, 'raw logit', {hand: false, size: 10, color: muted});
+    sk.text(lx, oy + 40, 'score', {hand: false, size: 10, color: muted});
     R.forEach((r, i) => {
       const y = oy + 62 + i * 28, isTop = r === top;
       sk.text(ox + 14, y, r.name, {size: 13.5, color: r.gone ? 'var(--sd-faint)' : 'var(--sd-ink)', weight: isTop ? 700 : undefined});
@@ -55,7 +55,7 @@ function draw(svg, W, ex) {
     });
     const ay = oy + 62 + R.length * 28 - 6;
     sk.line(X(0), oy + 50, X(0), ay, {stroke: 'var(--sd-faint)', width: 1, rough: .2, seed: 99 + pi});
-    [lo, 0, hi].forEach(v => sk.text(X(v), ay + 10, v > 0 ? `+${v}` : String(v), {anchor: 'middle', hand: false, size: 9.5, color: muted}));
+    [lo, 0, hi].forEach(v => sk.text(X(v), ay + 13, v > 0 ? `+${v}` : String(v), {anchor: 'middle', hand: false, size: 9.5, color: muted}));
   });
   return (wide ? 56 + ph + 6 : 56 + 2 * ph + 22) + dy;
 }
