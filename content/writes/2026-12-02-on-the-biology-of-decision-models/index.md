@@ -3,7 +3,7 @@ title = "on the biology of decision models"
 date = 2026-12-02
 path = "writes/2026-12-02-on-the-biology-of-decision-models"
 description = "Mechanistic interpretability and explainability of decision models, from single neurons and circuits to single-pass explanations. Underneath the biology runs one quiet theme, decision models know far more than their probabilities show."
-draft = true
+draft = false
 [taxonomies]
 tags = ["ml", "interpretability", "explainability", "decision-models", "transformers", "interactive"]
 +++
