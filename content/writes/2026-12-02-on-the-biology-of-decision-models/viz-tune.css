@@ -1,0 +1,2 @@
+.sd-viz .tn-stage { min-height: 172px; }
+.sd-viz .tn-chance { stroke: var(--sd-faint); stroke-width: 1.2; stroke-dasharray: 3 4; }

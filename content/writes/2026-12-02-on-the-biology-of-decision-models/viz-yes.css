@@ -1,0 +1,34 @@
+.sd-viz .ys-stage { min-height: 308px; }
+
+/* one pipe per option: ⟩, its hidden vector, the LM head, the next words */
+.sd-viz .sd-svg .ys-tok { fill: var(--sd-card); font-size: 12px; font-weight: 700; }
+.sd-viz .ys-mid { stroke: var(--sd-line); stroke-width: 1; }
+.sd-viz .ys-vbar { fill: var(--sd-ink); opacity: .7; transform-box: fill-box; transform-origin: 50% 100%; transition: transform .16s var(--sd-ease); }
+.sd-viz .ys-track { fill: var(--sd-line); opacity: .55; }
+.sd-viz .ys-bar { transform-box: fill-box; transform-origin: 0 50%; transition: transform .16s var(--sd-ease); }
+.sd-viz .ys-bar.is-yes { fill: var(--sd-orange); }
+.sd-viz .ys-bar.is-no { fill: var(--sd-ink); opacity: .8; }
+.sd-viz .ys-bar.is-junk { fill: var(--sd-faint); }
+.sd-viz .sd-svg .ys-w { font-size: 12px; font-weight: 600; }
+.sd-viz .sd-svg .ys-w.is-top { font-size: 14px; font-weight: 700; }
+.sd-viz .sd-svg .ys-w.is-yes { fill: var(--sd-accent-ink); }
+.sd-viz .sd-svg .ys-w.is-no { fill: var(--sd-ink); }
+.sd-viz .sd-svg .ys-w.is-junk { fill: var(--sd-faint); font-weight: 500; }
+.sd-viz .sd-svg .ys-gloss { fill: var(--sd-muted); font-size: 10.5px; }
+.sd-viz .sd-svg .ys-pct { fill: var(--sd-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+
+/* the layer track, the only part that follows the pointer */
+.sd-viz .ys-cellbox { fill: none; stroke: var(--sd-line); stroke-width: 1; }
+.sd-viz .ys-cell { fill: var(--sd-orange); }
+.sd-viz .ys-handle { transition: transform .14s var(--sd-ease); }
+.sd-viz .ys-handbox { fill: none; stroke: var(--sd-ink); stroke-width: 2; }
+.sd-viz .sd-svg .ys-handlbl { fill: var(--sd-ink); font-size: 11px; font-weight: 700; }
+
+@media (max-width: 520px) {
+  .sd-viz .ys-stage { min-height: 296px; }
+  .sd-viz .sd-svg .ys-w { font-size: 10.5px; }
+  .sd-viz .sd-svg .ys-w.is-top { font-size: 12.5px; }
+  .sd-viz .sd-svg .ys-pct { font-size: 10px; }
+  .sd-viz .sd-svg .ys-gloss { font-size: 9.5px; }
+}
+@media (prefers-reduced-motion: reduce) { .sd-viz .ys-vbar, .sd-viz .ys-bar, .sd-viz .ys-handle { transition: none; } }
