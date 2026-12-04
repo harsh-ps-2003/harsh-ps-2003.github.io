@@ -1,7 +1,7 @@
 +++
 title = "Loop surgery on decision models"
-date = 2026-12-02
-path = "writes/2026-12-02-loop-surgery-on-decision-models"
+date = 2026-12-07
+path = "writes/2026-12-07-loop-surgery-on-decision-models"
 description = "Running a decision model's middle layers twice with no training, dissecting which tokens and layer types drive the gain, checking whether looping beats moving a cut-off, and doing one-layer attention-mask surgery."
 draft = true
 [taxonomies]
@@ -25,7 +25,7 @@ One open decision model already ships with a loop like this ([GLiDE-9B](https://
 > - **Check the cut-off before looping.** On binary long traces, plain unlooped models already rank well (0.78 to 0.98 AUROC). Sliding one yes/no cut-off adds 9 to 36 points for free while looping usually leaves AUROC flat, so looping pays mainly on multi-option tasks, zero-label serving, or the rare case where it genuinely improves ranking.
 > - **Bonus surgery.** Beyond loops, snipping one attention-mask edge at a single layer (`Layer 6`) cures 80% of cross-question bleed in `LiquidAI/d1-2B` multi-question batching.
 
-i ran every model through [ippon](https://github.com/sqwishai/ippon), the same setup as the companion [biology post](/writes/2026-11-24-on-the-biology-of-decision-models/), so each model sees its exact native prompt tokens. Every loop below goes in as a hook on the backbone, with zero weight updates.
+i ran every model through [ippon](https://github.com/sqwishai/ippon), the same setup as the companion [biology post](/writes/2026-12-02-on-the-biology-of-decision-models/), so each model sees its exact native prompt tokens. Every loop below goes in as a hook on the backbone, with zero weight updates.
 
 <noscript><p><strong>The figures are drawn with JavaScript.</strong> The text and numbers read fine without it.</p></noscript>
 
