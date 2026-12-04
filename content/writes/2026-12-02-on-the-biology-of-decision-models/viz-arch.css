@@ -1,1 +1,5 @@
 .sd-viz .da-stage { min-height: 900px; }
+.sd-viz .da-bar { margin: 0 0 6px; }
+.sd-viz .da-note { font-size: 13px; color: var(--sd-muted); margin: 0 0 6px; min-height: 2.6em; }
+.sd-viz .da-more { display: none; margin-top: 10px; }
+@media (max-width: 639px) { .sd-viz .da-more { display: inline-block; } .sd-viz .da-stage { min-height: 600px; } .sd-viz .da-bar .sd-seg { grid-auto-flow: row; grid-template-columns: 1fr 1fr; } }

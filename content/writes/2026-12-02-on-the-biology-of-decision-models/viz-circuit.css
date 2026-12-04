@@ -1,1 +1,15 @@
-.sd-viz .dc-stage { min-height: 640px; }
+.sd-viz .dc-prompt { font-family: "Virgil", var(--sd-sans); font-size: 19px; line-height: 1.3; color: var(--sd-ink); margin: 2px 0 12px; }
+.sd-viz .dc-offbar { margin: 0 0 12px; }
+.sd-viz .dc-meter { display: flex; align-items: center; gap: 12px; font-size: 13px; }
+.sd-viz .dc-ml { color: var(--sd-muted); white-space: nowrap; }
+.sd-viz .dc-track { position: relative; flex: 1; height: 16px; border-radius: 8px; background: var(--sd-line); }
+.sd-viz .dc-fill { height: 100%; width: 90.909%; background: var(--sd-blue); border-radius: 8px; transition: width .7s var(--sd-ease), background-color .3s; }
+.sd-viz .dc-fill.dc-hot { background: var(--sd-orange); }
+.sd-viz .dc-full { position: absolute; top: -4px; bottom: -4px; left: 90.909%; width: 2px; margin-left: -1px; background: var(--sd-ink); opacity: .45; }
+.sd-viz .dc-left { font-family: var(--sd-mono); font-weight: 700; font-size: 17px; min-width: 3.2em; text-align: right; }
+.sd-viz .dc-sub { font-size: 12.5px; color: var(--sd-muted); margin: 7px 0 14px; min-height: 2.8em; }
+.sd-viz .dc-flips { font-weight: 600; color: var(--sd-ink); }
+.sd-viz .dc-flips.dc-hotflip { color: var(--sd-accent-ink); }
+.sd-viz .dc-stage { min-height: 600px; }
+@media (max-width: 560px) { .sd-viz .dc-offbar .sd-seg { grid-auto-flow: row; grid-template-columns: 1fr 1fr; } .sd-viz .dc-prompt { font-size: 17px; } }
+@media (prefers-reduced-motion: reduce) { .sd-viz .dc-fill { transition: none; } }

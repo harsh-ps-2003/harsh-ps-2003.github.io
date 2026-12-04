@@ -2,37 +2,55 @@
 // start from, the repeated blocks drawn open inside the container, the readout on top with the parts it can read, and dotted
 // callouts for how each family varies it, with the models' names in small print. Facts from each model's serving code and
 // configs as ippon's adapters reimplement them, Drex from its report. Static.
-import {el, canvas} from './viz-core.mjs';
+import {el, canvas, segmented} from './viz-core.mjs';
 import {sketch} from './sketch.mjs';
 
 const READOUTS = [
-  ['code rows', 'a learned row per option code, at the answer slot', 'GLiDE · Perplexity · d3 · Strands · Drex Max'],
-  ['answer tokens', 'the LM head’s logits for A, B, C, at the answer slot', 'd1 · H2O · Torchcast · elephant'],
-  ['pointer head', 'a key at each option’s end, one query at the end', 'kev'],
-  ['decision head', 'slots on the last state, or one joint schema head', 'Clef · AutoTrust · Jeff'],
+  ['code rows', 'a learned row per option code, at the answer slot'],
+  ['answer tokens', 'the LM head’s logits for A, B, C, at the answer slot'],
+  ['pointer head', 'a key at each option’s end, one query at the end'],
+  ['decision head', 'slots on the last state, or one joint schema head'],
 ];
 const MASKS = [
-  ['causal, as pretrained', 'kev · Clef · AutoTrust'],
-  ['both ways, the rest stays causal', 'GLiDE · Perplexity · d3 · H2O · Torchcast · Jeff'],
-  ['both ways within blocks, the state shared', 'elephant · Strands'],
-  ['set attention', 'd1'],
+  ['causal, as pretrained'],
+  ['both ways, the rest stays causal'],
+  ['both ways within blocks, the state shared'],
+  ['set attention'],
 ];
 const LAYOUTS = [
-  ['one prompt per question', 'GLiDE · Perplexity · d3 · H2O · Torchcast · Jeff'],
-  ['the state once, then each question', 'kev · elephant · Strands'],
-  ['every question in one prompt', 'Clef · d1'],
+  ['one prompt per question'],
+  ['the state once, then each question'],
+  ['every question in one prompt'],
 ];
 const BASES = [
-  ['the Qwen3.5 hybrid drawn here', 'most of them'],
-  ['LFM3, short convolutions and attention', 'd1'],
-  ['Gemma 4', 'Strands · Jeff-Medium'],
-  ['a diffusion LM, or a mixture of experts', 'Drex DLM · Drex v2.0'],
+  ['the Qwen3.5 hybrid drawn here'],
+  ['LFM3, short convolutions and attention'],
+  ['Gemma 4'],
+  ['a diffusion LM, or a mixture of experts'],
 ];
 
+// the 3 designs as variations on the one blueprint
+const DESIGNS = [
+  ['all', 'the blueprint', 'the shape most open decision models share. pick a design to see what changes'],
+  ['causal', 'causal + pointer head', 'attention stays left to right, and each option is scored at its own closing token'],
+  ['bidir', 'bidirectional + answer slot', 'attention opens up both ways, and one slot after all the options reads the verdict'],
+  ['nodn', 'no DeltaNet', 'short convolutions and local attention instead of DeltaNet, read at an answer slot'],
+];
+let design = 'all', showParts = false;
+
 export function mount(figure) {
+  const bar = el('div', {class: 'sd-bar da-bar'});
+  const note = el('p', {class: 'da-note'});
+  figure.append(bar, note);
   const stage = el('div', {class: 'da-stage'});
   figure.append(stage);
-  canvas(stage, (svg, w) => draw(svg, w));
+  const view = canvas(stage, (svg, w) => draw(svg, w));
+  const more = el('button', {type: 'button', class: 'da-more', text: 'show the parts'});
+  figure.append(more);
+  const say = () => { note.textContent = DESIGNS.find(d => d[0] === design)[2]; };
+  const seg = segmented(bar, DESIGNS.map(([k, t]) => [k, t]), design, v => { design = v; seg.set(v); say(); view.redraw(); }, 'Design');
+  more.addEventListener('click', () => { showParts = !showParts; more.textContent = showParts ? 'hide the parts' : 'show the parts'; view.redraw(); });
+  say();
 }
 
 function draw(svg, W) {
@@ -80,13 +98,19 @@ function draw(svg, W) {
   y += 46; box(bx, y, cw, 30, 'readout', {stroke: hot, fill: 'var(--sd-orange-soft)', color: hot}); const yLogit = y;
   up(cx, yLogit, ySoft + 28);
   y += 50; const kw = cw / 2 - 5;
-  box(bx, y, kw, 40, '', {stroke: hot, fill: 'var(--sd-card)'}); hand(bx + kw / 2, y + 14, 'each option’s end', {anchor: 'middle', color: hot, size: 11});
+  const fade = (draw, op) => { const n0 = svg.childNodes.length; draw(); if (op < 1) [...svg.childNodes].slice(n0).forEach(n => n.setAttribute('opacity', String(op))); };
+  const endOp = design === 'all' || design === 'causal' ? 1 : .22, slotOp = design === 'all' || design !== 'causal' ? 1 : .22;
+  fade(() => {
+  box(bx, y, kw, 40, '', {stroke: hot, fill: 'var(--sd-card)', width: design === 'causal' ? 2.4 : 1.3}); hand(bx + kw / 2, y + 14, 'each option’s end', {anchor: 'middle', color: hot, size: 11});
   sans(bx + kw / 2, y + 31, 'pointer heads', {anchor: 'middle', size: 9.5});
-  box(bx + kw + 10, y, kw, 40, '', {stroke: cool, fill: 'var(--sd-card)'}); hand(bx + kw + 10 + kw / 2, y + 14, 'the answer slot', {anchor: 'middle', color: cool, size: 11});
+  }, endOp);
+  fade(() => {
+  box(bx + kw + 10, y, kw, 40, '', {stroke: cool, fill: 'var(--sd-card)', width: design !== 'all' && design !== 'causal' ? 2.4 : 1.3}); hand(bx + kw + 10 + kw / 2, y + 14, 'the answer slot', {anchor: 'middle', color: cool, size: 11});
   sans(bx + kw + 10 + kw / 2, y + 31, 'everything else', {anchor: 'middle', size: 9.5});
+  }, slotOp);
   const yKQ = y;
-  sk.arrow(bx + kw / 2, yKQ, cx - 20, yLogit + 30, {stroke: hot, width: 1.3, head: 6, rough: .4, seed: 801});
-  sk.arrow(bx + kw + 10 + kw / 2, yKQ, cx + 20, yLogit + 30, {stroke: cool, width: 1.3, head: 6, rough: .4, seed: 802});
+  fade(() => sk.arrow(bx + kw / 2, yKQ, cx - 20, yLogit + 30, {stroke: hot, width: 1.3, head: 6, rough: .4, seed: 801}), endOp);
+  fade(() => sk.arrow(bx + kw + 10 + kw / 2, yKQ, cx + 20, yLogit + 30, {stroke: cool, width: 1.3, head: 6, rough: .4, seed: 802}), slotOp);
   y += 62; box(bx + 20, y, cw - 40, 26, 'final RMSNorm'); const yFinal = y;
   sk.arrow(cx - 10, yFinal, bx + kw / 2, yKQ + 40, {stroke: ink, width: 1.2, head: 6, rough: .4, seed: 803});
   sk.arrow(cx + 10, yFinal, bx + kw + 10 + kw / 2, yKQ + 40, {stroke: ink, width: 1.2, head: 6, rough: .4, seed: 804});
@@ -106,15 +130,18 @@ function draw(svg, W) {
     skip(cx, yNorm1 + 30, yPlus1, xr); skip(cx, yPlus1 + 10, yPlus2, xr - 6);
     return {mix: yMix + 16, ffn: yFfn + 14, bottom: yNorm1 + 30, top: yPlus2 - 8, mid: top + blockH / 2};
   };
-  const att = block(cTop + 10, 'gated attention ×1', 'gated attention');
-  const dn = block(cTop + 10 + blockH + gap, 'Gated DeltaNet ×3', 'Gated DeltaNet');
+  const attTitle = design === 'causal' ? 'gated attention, causal' : design === 'all' ? 'gated attention ×1' : 'gated attention, both ways';
+  const att = block(cTop + 10, attTitle, 'gated attention');
+  const dn = design === 'nodn' ? block(cTop + 10 + blockH + gap, 'short convolutions', 'short convolution') : block(cTop + 10 + blockH + gap, 'Gated DeltaNet ×3', 'Gated DeltaNet');
   up(cx - 10, dn.top, att.bottom);
   hand(cbx - 8, cTop + cH - 30, 'N ×', {anchor: 'end', size: 24, color: cool});
   // GLiDE-9B's recurrent depth, two middle blocks run twice
   const lx0 = cbx - 6, ly0 = cTop + cH * .22, ly1 = cTop + cH * .62;
+  if (design === 'all' || design === 'bidir') {
   sk.curve([[lx0, ly1], [lx0 - 24, (ly0 + ly1) / 2 + 40], [lx0 - 24, (ly0 + ly1) / 2 - 40], [lx0, ly0]], {stroke: hot, width: 1.6, rough: .5, seed: 905});
   sk.arrow(lx0 - 6, ly0 + 4, lx0, ly0, {stroke: hot, width: 1.6, head: 6, rough: .3, seed: 906});
   if (mode > 1) { names(cbx - 8, ly0 - 30, 'some run', {anchor: 'end', color: hot}); names(cbx - 8, ly0 - 17, 'these twice', {anchor: 'end', color: hot}); }
+  }
   // ---- embedding and input ----
   y = cTop + cH + 22; box(bx + 10, y, cw - 20, 28, 'token embedding'); const yEmb = y;
   up(cx - 10, yEmb, cTop + cH);
@@ -125,7 +152,7 @@ function draw(svg, W) {
 
   // ---------- callouts: built as items, then laid out in columns beside what they explain ----------
   const list = (title, rows, color) => {
-    const rh = rows.some(r => r[1]) ? 44 : 30, h = 34 + rows.length * rh;
+    const named = rows.some(r => r[2]), rh = rows.some(r => r[1]) ? (named ? 44 : 32) : (named ? 30 : 19), h = 34 + rows.length * rh;
     return {h, draw: (x, yy, w) => {
       sk.box(x, yy, w, h, {fill: 'var(--sd-card)', stroke: color, r: 12, rough: .6, width: 1.3, dash: '5 4', seed: 950 + seed++});
       hand(x + 12, yy + 18, title, {size: 14, color});
@@ -133,7 +160,7 @@ function draw(svg, W) {
         const ly = yy + 40 + i * rh;
         sans(x + 14, ly, t, {color: ink, weight: d ? 600 : undefined});
         if (d) sans(x + 14, ly + 13, d, {size: 9.5});
-        names(x + 14, ly + (d ? 26 : 13), who);
+        if (who) names(x + 14, ly + (d ? 26 : 13), who);
       });
     }};
   };
@@ -157,32 +184,36 @@ function draw(svg, W) {
     dot(x + 16, yy + 18); hand(x + 26, yy + 18, 'LoRA', {size: 14, color: hot});
     sans(x + 70, yy + 18, 'on every ● projection,', {color: ink});
     sans(x + 26, yy + 35, 'or the whole model fine-tuned', {color: ink});
-    names(x + 26, yy + 51, 'LoRA · kev (rank 16) · AutoTrust · Jeff');
+    names(x + 26, yy + 51, 'rank 16 in the pointer-head model i traced');
   }};
   const I = {
     readout: {...list('readout, one logit per option', READOUTS, hot), at: yLogit + 15},
     lora: {...lora, at: yFinal + 13},
-    attn: {...parts('gated attention, 1 layer in 4', [
+    attn: {...parts(design === 'nodn' ? 'gated attention, between them' : 'gated attention, 1 layer in 4', [
       ['each token makes a query, a key and a value', 'q_proj · k_proj · v_proj', true],
       ['it pulls in the tokens whose keys match its query', 'fewer key heads than query heads (GQA)'],
       ['a gate decides how much of that to keep', 'sigmoid gate from q_proj, then o_proj', true],
     ]), at: att.mix},
-    mask: {...list('how the attention is masked', MASKS.map(([t, w]) => [t, '', w]), cool), at: att.mix + 150, free: true},
+    mask: {...list('how the attention is masked', MASKS.map(([t]) => [t, '', '']), cool), at: att.mix + 150, free: true},
     ffn: {...parts('feed forward, in every layer', [
       ['each token on its own, spread into a much wider layer', 'gate_proj · up_proj (SwiGLU)', true],
       ['a gate picks which parts get through', 'SiLU(gate) ⊗ up'],
       ['then squeezed back down', 'down_proj', true],
       ['home of the "yes", "true" and doubt neurons'],
     ]), at: dn.ffn},
-    dn: {...parts('Gated DeltaNet, 3 layers in 4', [
+    dn: design === 'nodn' ? {...parts('short convolutions, most layers', [
+      ['each token mixes in the few tokens right before it', 'a gated causal depthwise convolution'],
+      ['no running memory, nothing carries across the whole input'],
+      ['the reach comes from attention layers in between', 'local sliding windows, and full attention both ways'],
+    ]), at: dn.mix} : {...parts('Gated DeltaNet, 3 layers in 4', [
       ['reads the tokens one by one, left to right', 'in_proj_qkv, then a short conv', true],
       ['keeps one small memory per head, and never looks back'],
       ['each token fades the old memory a little', 'in_proj_a, decay α', true],
       ['then writes itself in, harder when it looks important', 'in_proj_b, write strength β', true],
       ['a gate on the way out', 'in_proj_z, then out_proj', true],
     ]), at: dn.mix},
-    bases: {...list('base models', (mode === 1 ? [...BASES, ['the orange loop, 2 middle blocks run twice', 'GLiDE-9B']] : BASES).map(([t, w]) => [t, '', w]), cool), at: cTop + cH * .8, free: true},
-    layout: {...list('prompt layout', LAYOUTS.map(([t, w]) => [t, '', w]), cool), at: yPrompt},
+    bases: {...list('base models', (mode === 1 ? [...BASES, ['the orange loop, 2 middle blocks run twice']] : BASES).map(([t]) => [t, '', '']), cool), at: cTop + cH * .8, free: true},
+    layout: {...list('prompt layout', LAYOUTS.map(([t]) => [t, '', '']), cool), at: yPrompt},
   };
   // lay a column out: each item centred on what it explains when it can be, pushed down past the one above it
   const column = (items, x, w, side) => {
@@ -205,14 +236,15 @@ function draw(svg, W) {
                       column([I.lora, I.attn, I.mask, I.ffn, I.dn], W - sw, sw, 'right'));
   } else if (mode === 2) {
     const rx = cbx + cbw + 26;
-    const yb = Math.max(bottom, column([I.readout, I.lora, I.attn, I.mask, I.ffn, I.dn], rx, W - rx - 2, 'right')) + 18;
-    const half = (W - 12) / 2;
-    I.layout.draw(0, yb, half); I.bases.draw(half + 12, yb, half);
-    colEnd = yb + Math.max(I.layout.h, I.bases.h);
+    const rEnd = column([I.readout, I.lora, I.attn, I.mask, I.ffn, I.dn, {...I.bases, at: 0}], rx, W - rx - 2, 'right');
+    // the prompt layout note sits under the diagram, base models closes the right column, so neither side runs long
+    const ly = bottom + 24;
+    I.layout.draw(0, ly, cbx + cbw);
+    colEnd = Math.max(rEnd, ly + I.layout.h);
   } else {
     let yy = bottom + 26;
-    [I.readout, I.lora, I.attn, I.mask, I.dn, I.ffn, I.layout, I.bases].forEach(it => { it.draw(2, yy, W - 4); yy += it.h + 12; });
-    colEnd = yy;
+    (showParts ? [I.readout, I.lora, I.attn, I.mask, I.dn, I.ffn, I.layout, I.bases] : []).forEach(it => { it.draw(2, yy, W - 4); yy += it.h + 12; });
+    colEnd = showParts ? yy : bottom;
   }
   return Math.max(bottom, colEnd) + 6;
 }
