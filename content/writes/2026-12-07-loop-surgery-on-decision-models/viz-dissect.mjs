@@ -4,7 +4,7 @@
 // Shows both total log-probability gain and gain per repeated layer (Attention punches ~2x harder per layer).
 import {el, canvas} from './viz-core.mjs';
 import {sketch} from './sketch.mjs';
-import {DISSECT} from './loop-data.mjs';
+import {DISSECT, NAME} from './loop-data.mjs';
 
 export function mount(figure) {
   figure.append(el('p', {class: 'sd-kicker', text: 'inside the tail loop, attention vs deltanet'}));
@@ -34,7 +34,7 @@ function draw(svg, W) {
   y += 22;
 
   DISSECT.models.forEach((m, mi) => {
-    sk.text(0, y, m.label, {size: 15, weight: 700, color: ink});
+    sk.text(0, y, NAME[m.label] ?? m.label, {size: 15, weight: 700, color: ink});
     sans(wide ? 172 : 0, wide ? y + 1 : y + 16, `${m.n_attn} full-attention layers (L${m.attn_layers.join(', L')}) and ${m.n_dn} DeltaNet layers`, {size: 10});
     y += wide ? 24 : 34;
 

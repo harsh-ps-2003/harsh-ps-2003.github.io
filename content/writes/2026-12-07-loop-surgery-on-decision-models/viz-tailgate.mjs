@@ -3,7 +3,7 @@
 // Interactive slice selector. Data TAILGATE (xsurgery_tail_and_damp.py on GLiDE-2B, H2O-Lightning-4B, GLiDE-9B).
 import {el, canvas, segmented} from './viz-core.mjs';
 import {sketch} from './sketch.mjs';
-import {TAILGATE} from './loop-data.mjs';
+import {TAILGATE, NAME} from './loop-data.mjs';
 
 const SLICES = [
   ['all_438', 'all 438 fresh traces'],
@@ -12,9 +12,9 @@ const SLICES = [
 ];
 
 const NOTES = {
-  all_438: 'Tail-only damped looping keeps 77% of log-prob gain on H2O-4B and GLiDE-9B (and 131% on GLiDE-2B) while reading the context once. On GLiDE-2B, tail-only gating beats looping the whole prompt (+5.0 vs +2.7 pts).',
-  agentdojo_long: 'On long injection traces, damped half-steps break zero answers on GLiDE-9B both full (16/0) and tail-only (12/0, +4.5 pts), and 35/0 full (23/3 tail-only) on H2O-4B. On GLiDE-2B, tail-only gating jumps from +1.5 to +5.2 pts.',
-  swe_fresh: 'On fresh coding runs, GLiDE-2B’s full undamped gate breaks 13 fixed runs via a "no" lean. Pinning the context to pass 1 cuts those broken runs to 5 while keeping +4.7 pts, and tail-only damped lifts SWE from 0.0 to +1.8 pts.',
+  all_438: 'Tail-only damped looping keeps 77% of the log-prob gain on the answer-token model and the built-in loop while reading the context once, and 131% on the code-row model. On the code-row model, tail-only gating beats looping the whole prompt (+5.0 vs +2.7 pts).',
+  agentdojo_long: 'On long injection traces, damped half-steps break zero answers on the built-in loop, full (16/0) and tail-only (12/0, +4.5 pts), and 35/0 full (23/3 tail-only) on the answer-token model. On the code-row model, tail-only gating jumps from +1.5 to +5.2 pts.',
+  swe_fresh: 'On fresh coding runs, the code-row model’s full undamped gate breaks 13 fixed runs through a "no" lean. Pinning the context to pass 1 cuts those broken runs to 5 while keeping +4.7 pts, and tail-only damped lifts coding from 0.0 to +1.8 pts.',
 };
 
 const pts = x => `${x > 0 ? '+' : x < 0 ? '−' : ''}${Math.abs(x).toFixed(1)}`;
@@ -64,7 +64,7 @@ function draw(svg, W, slice) {
   const fmtLp = v => `${v >= 0 ? '+' : '−'}${Math.abs(v) < 0.01 ? Math.abs(v).toFixed(3) : Math.abs(v).toFixed(2)}`;
 
   TAILGATE.models.forEach((m) => {
-    sk.text(0, y, m.label, {size: 14.5, weight: 700, color: ink});
+    sk.text(0, y, NAME[m.label] ?? m.label, {size: 14.5, weight: 700, color: ink});
     sans(wide ? 168 : 0, wide ? y + 1 : y + 16, `baseline ${(m.damped[slice].acc0 * 100).toFixed(1)}%, routed ${m.gate}`, {size: 10});
     y += wide ? 22 : 32;
 

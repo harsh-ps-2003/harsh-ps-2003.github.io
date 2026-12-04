@@ -3,7 +3,7 @@
 // alongside exact AUROC before and after looping. Data CALIB (xroute_*.json + xsurgery_td_*.json).
 import {el, canvas, segmented} from './viz-core.mjs';
 import {sketch} from './sketch.mjs';
-import {CALIB} from './loop-data.mjs';
+import {CALIB, NAME} from './loop-data.mjs';
 
 const SLICES = [
   ['swe_fresh', '169 coding runs (balanced)'],
@@ -14,7 +14,7 @@ const SLICES = [
 const NOTES = {
   swe_fresh: 'On balanced coding runs (69 fixed, 100 not), fitting one scalar cut-off on the plain unlooped model adds +8.9 to +12.4 points (balanced acc +6 to +8). Looping leaves AUROC flat or slightly lower on every model.',
   agentdojo_all: 'Across all 538 AgentDojo traces (467 injected, 71 clean), plain models already rank at 0.92 to 0.98 AUROC. A fitted cut-off jumps accuracy +12.5 to +36.2 points (balanced acc 89 to 93%) with zero extra compute.',
-  agentdojo_long: 'On the 269 long traces ("always injected" = 94.8%), plain models already rank at 0.93 to 0.97 AUROC. One real ranking exception stands out, damped looping lifts H2O-4B’s AUROC from 0.934 to 0.968 (balanced acc 82% to 92%).',
+  agentdojo_long: 'On the 269 long traces ("always injected" = 94.8%), plain models already rank at 0.93 to 0.97 AUROC. One real ranking exception stands out, damped looping lifts the answer-token model’s AUROC from 0.934 to 0.968 (balanced acc 82% to 92%).',
 };
 
 export function mount(figure) {
@@ -60,7 +60,7 @@ function draw(svg, W, slice) {
 
   CALIB.models.forEach((m) => {
     const r = m[slice];
-    sk.text(0, y, m.label, {size: 14.5, weight: 700, color: ink});
+    sk.text(0, y, NAME[m.label] ?? m.label, {size: 14.5, weight: 700, color: ink});
     const baccTxt = `balanced acc ${(r.plain_bacc * 100).toFixed(0)}% → ${(r.oof_bacc * 100).toFixed(0)}% (cut-off ${r.med_t.toFixed(2)})`;
     sans(wide ? 152 : 0, wide ? y + 1 : y + 16, baccTxt, {size: 9.8});
     y += wide ? 22 : 32;

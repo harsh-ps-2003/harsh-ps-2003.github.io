@@ -15,15 +15,15 @@ const MODES = [
 ];
 
 const NOTES = {
-  batched: 'Run inside a batch with an unrelated alarmist co-question, LiquidAI/d1-2B flips an uncapped-liability contract from 71% BLOCK down to 34% APPROVE. Across 50 real support transcripts, natural 4-question batching flips 7 of 50 handoffs.',
+  batched: 'Run inside a batch with an unrelated alarmist co-question, the model flips an uncapped-liability contract from 71% BLOCK down to 34% APPROVE. Across 50 real support transcripts, natural 4-question batching flips 7 of 50 handoffs.',
   l6: 'Snip one attention-mask edge (document → sibling question) in a single layer, Layer 6. That alone recovers 80% of the bleed and snaps the contract right back to BLOCK (65%).',
   early: 'Cut that same edge in the three early full-attention layers (L2, L6, L10) and contamination drops to zero (71.3% vs 71.2% solo), cutting high-stakes flips from 3 of 10 to 0 of 10.',
-  solo: 'Scored alone, LiquidAI/d1-2B cleanly flags the uncapped-liability clause at 71.2% BLOCK (and Cloudflare’s isolated head stays at 0% flips even when batched).',
+  solo: 'Scored alone, the model cleanly flags the uncapped-liability clause at 71.2% BLOCK. A design that keeps each question apart stays at 0% flips even when batched.',
 };
 
 export function mount(figure) {
   let mode = 'batched';
-  figure.append(el('p', {class: 'sd-kicker', text: 'one-layer mask surgery on multi-question batching (LiquidAI/d1-2B)'}));
+  figure.append(el('p', {class: 'sd-kicker', text: 'one-layer mask surgery on multi-question batching'}));
 
   const bar = el('div', {class: 'ms-bar'});
   const seg = segmented(bar, MODES, mode, v => {
@@ -75,7 +75,7 @@ function draw(svg, W, mode) {
   y += 12;
 
   // Bottom: single-layer cut chart across all 6 full-attention layers of LFM3 (L2, L6, L10, L14, L18, L22)
-  sans(0, y, 'where the bleed lives — P(BLOCK) when cutting only that one full-attention layer', {color: ink, size: 10.4});
+  sans(0, y, W >= 520 ? 'where the bleed lives, P(BLOCK) when cutting only that one full-attention layer' : 'P(BLOCK), cutting only that one layer', {color: ink, size: 10.4});
   y += 24;
 
   const layers = MASKSURG.layers;

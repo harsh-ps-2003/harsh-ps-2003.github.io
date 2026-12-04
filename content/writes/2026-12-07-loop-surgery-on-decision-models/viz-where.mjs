@@ -21,7 +21,7 @@ function draw(svg, W) {
   const wide = W >= 560, ink = 'var(--sd-ink)', muted = 'var(--sd-muted)', faint = 'var(--sd-faint)', hot = 'var(--sd-orange)', good = 'var(--sd-blue)';
   const sans = (x, y, t, o = {}) => sk.text(x, y, t, {hand: false, size: 10.5, color: muted, ...o});
   const L = XLONG['2B'].long;
-  const others = [['4B', 'H2O-4B'], ['9B, ships with it', 'GLiDE-9B']].filter(([k]) => XLONG[k]?.long?.tail?.dlogp != null);
+  const others = [['4B', 'answer tokens'], ['9B, ships with it', 'built-in loop']].filter(([k]) => XLONG[k]?.long?.tail?.dlogp != null);
   const lp = v => Math.abs(v) < .005 ? '0.00' : `${v > 0 ? '+' : '−'}${Math.abs(v).toFixed(2)}`;
   const R = [
     {name: 'the loop on every token', on: 'all', key: 'shipped'},
@@ -47,7 +47,7 @@ function draw(svg, W) {
   const tl = wide ? 'the question, options and answer slot' : 'question, options, answer slot';
   sk.text(tailX + tailW + 8, top - 54, tl, {anchor: 'end', size: wide ? 14 : 13, color: hot});
   sk.arrow(tailX + tailW - 4, top - 46, tailX + tailW / 2 + 2, top - 22, {bend: -8, stroke: hot, width: 1.1, head: 5, rough: .3, seed: 30});
-  if (wide) sans(chartX, top - 30, 'right answer’s log probability, GLiDE-2B', {color: ink});
+  if (wide) sans(chartX, top - 30, 'right answer’s log probability, the code-row model', {color: ink});
 
   R.forEach((row, i) => {
     const y = top + i * rowH;
@@ -69,7 +69,7 @@ function draw(svg, W) {
     if (os.length) sans(X(0), by + 18, os.map(([k, n]) => `${n} ${lp(XLONG[k].long[row.key].dlogp)}`).join(', '), {size: 10});
   });
   let ny = top + R.length * rowH + (wide ? 4 : 16);
-  if (!wide) { sans(sx, ny - 14, 'bars, change in the right answer’s log probability, GLiDE-2B', {color: ink}); ny += 10; }
+  if (!wide) { sans(sx, ny - 14, 'bars, change in the right answer’s log probability, the code-row model', {color: ink}); ny += 10; }
   sk.text(sx, ny, wide ? 'in log probability, the tail keeps 60 to 100% of the gain' : 'in log probability, the tail keeps', {size: 15});
   if (!wide) sk.text(sx, ny + 20, '60 to 100% of the gain', {size: 15});
   return ny + (wide ? 14 : 34);

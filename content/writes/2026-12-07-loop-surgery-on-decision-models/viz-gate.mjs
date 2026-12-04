@@ -93,7 +93,7 @@ function draw(svg, W) {
     sk.poly(p, {stroke: c, width: 1.8, dash, rough: .5, seed: 200 + i});
     p.forEach(([x, y], j) => sk.ellipse(x, y, 6.5, 6.5, {fill: s.label === '2B' ? c : 'var(--sd-card)', stroke: c, fillStyle: 'solid', width: 1.2, rough: .3, seed: 220 + i * 10 + j}));
     const [ex, ey] = p[p.length - 1];
-    sans(ex + 8, ey + (s.grp === 'short' ? (s.label === '2B' ? 6 : -6) : (s.label === '2B' ? 6 : -6)), `${s.grp}, ${s.label === '2B' ? 'GLiDE-2B' : 'H2O-4B'}`, {color: c, size: 10.5, weight: 600});
+    if (s.label === '2B') sans(ex + 8, ey + (s.grp === 'long' ? 8 : 6), s.grp, {color: c, size: 10.5, weight: 600});
   });
   const neg = series.find(s => s.label === '2B' && s.grp === 'long');
   if (neg && neg.v[0] !== null) {
@@ -102,6 +102,9 @@ function draw(svg, W) {
     sk.text(tx, ty + 16, 'long inputs lose', {size: 13, color: muted});
     sk.arrow(tx - 6, ty + 12, X(-.5) + 8, Y(neg.v[0]) + 1, {bend: -10, stroke: muted, width: 1, head: 5, rough: .3, seed: 95});
   }
-  const rightH = py + ph + 40;
+  // which line is which design
+  if (wide) sans(px, py + ph + 48, 'solid, code rows, loop added · dashed, answer tokens, loop added', {color: ink, size: 10.5});
+  else { sans(2, py + ph + 48, 'solid, code rows, loop added', {color: ink, size: 10.5}); sans(2, py + ph + 62, 'dashed, answer tokens, loop added', {color: ink, size: 10.5}); }
+  const rightH = py + ph + (wide ? 60 : 74);
   return Math.ceil(wide ? Math.max(leftH, rightH) : rightH);
 }

@@ -68,7 +68,7 @@ function draw(svg, W) {
   const lc = 100, lo = -4, hi = 15, bwMax = Math.max(80, pw - lc - 160);
   const X0 = px + lc + (-lo) / (hi - lo) * bwMax, Xb = v => X0 + v / (hi - lo) * bwMax;
   let y = py + 58;
-  const NAMES = {'2B': 'GLiDE-2B', '4B': 'H2O-Lightning-4B'};
+  const NAMES = {'2B': 'code rows, loop added', '4B': 'answer tokens, loop added'};
   S.forEach(([label, h], si) => {
     const half = SURGERY[label].routed;
     const pretty = NAMES[label] || label;
