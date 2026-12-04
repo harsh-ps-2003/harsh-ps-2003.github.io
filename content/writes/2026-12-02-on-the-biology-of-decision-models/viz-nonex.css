@@ -1,0 +1,15 @@
+.sd-viz .nx-title { font-size: 13px; font-weight: 600; color: var(--sd-ink); margin: 10px 0 6px; }
+.sd-viz .nx-rows { display: grid; gap: 8px; margin-bottom: 8px; }
+.sd-viz .nx-row { display: grid; grid-template-columns: 190px 1fr; gap: 12px; align-items: center; }
+.sd-viz .nx-name { display: flex; flex-direction: column; line-height: 1.25; font-size: 12.5px; color: var(--sd-ink); }
+.sd-viz .nx-name b { font-weight: 600; }
+.sd-viz .nx-sub { font-size: 10.5px; color: var(--sd-muted); }
+.sd-viz .nx-all { border-top: 1px solid var(--sd-line); padding-top: 8px; }
+.sd-viz .nx-track { display: grid; grid-template-columns: minmax(0, 1fr) 7.2em; gap: 8px; align-items: center; height: 14px; }
+.sd-viz .nx-area { position: relative; height: 100%; border-radius: 4px; background: color-mix(in srgb, var(--sd-line) 55%, transparent); }
+.sd-viz .nx-base { position: absolute; left: 0; top: 4px; bottom: 4px; border-radius: 3px; opacity: .3; }
+.sd-viz .nx-range { position: absolute; top: 2px; bottom: 2px; border-radius: 3px; opacity: .55; }
+.sd-viz .nx-mean { position: absolute; top: -2px; bottom: -2px; width: 4px; margin-left: -2px; border-radius: 2px; }
+.sd-viz .nx-hot { background: var(--sd-orange); } .sd-viz .nx-grey { background: var(--sd-muted); }
+.sd-viz .nx-v { font-family: var(--sd-mono); font-size: 10.5px; color: var(--sd-muted); white-space: nowrap; }
+@media (max-width: 560px) { .sd-viz .nx-row { grid-template-columns: 1fr; gap: 2px; } }

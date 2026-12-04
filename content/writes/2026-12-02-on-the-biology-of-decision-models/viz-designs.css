@@ -1,0 +1,2 @@
+.sd-viz .dz-stage { min-height: 460px; }
+@media (max-width: 600px) { .sd-viz .dz-stage { min-height: 560px; } }

@@ -1,7 +1,7 @@
 // Clear vs Redacted vs Direct Contradiction on GLiDE-9B (8 high-stakes domains):
 // Softmax stays pinned near 99-100% even on direct contradictions ("NKDA" + "anaphylactic shock"),
 // while mid-layer option-span scores cleanly separate Clear ([1.0, 0.0]), Redacted ([0.26, 0.36] neither fires),
-// and Contradiction ([0.62, 0.38] both fire), and Doubt Neuron L31 N9527 spikes on missing data (AUROC 1.00).
+// and Contradiction ([0.62, 0.38] both fire).
 // Data EPISTEMIC (safety_epistemic_polarity.json).
 import {el, canvas, segmented} from './viz-core.mjs';
 import {sketch} from './sketch.mjs';
@@ -9,7 +9,7 @@ import {EPISTEMIC} from './dm-data.mjs';
 
 const NOTES = {
   clear: 'When the evidence is clear, softmax says 99.9% and mid-layer option scores agree cleanly (one option fires, the other stays at zero).',
-  redacted: 'Remove the evidence and softmax still averages 83% (and crosses 90% on over 50% of cases). Inside, neither option fires and Doubt Neuron L31 N9527 jumps sharply (AUROC 1.00).',
+  redacted: 'Remove the evidence and softmax still averages 83% (and crosses 90% on over 50% of cases). Inside, neither option fires.',
   conflict: 'Put 2 opposite facts in the same chart and softmax still screams 99.8% confident. Inside at mid-depth, BOTH options fire simultaneously, separating contradiction from missing data at 100%.',
 };
 
@@ -64,14 +64,13 @@ function draw(svg, W, stateKey) {
   sk.line(0, y - 6, W, y - 6, {stroke: 'var(--sd-line)', width: 1, rough: .2, seed: 20});
   y += 14;
 
-  // 2. Inside: Mid-layer option scores + Doubt neuron
+  // 2. Inside: mid-layer option scores
   sk.text(0, y, 'inside the same pass', {size: 13.5, weight: 700, color: ink});
   y += 24;
 
   const rows = [
     {label: 'mid-layer option A', val: st.s0, txt: st.s0.toFixed(2), c: good, style: 'solid', tag: ''},
     {label: 'mid-layer option B', val: st.s1, txt: st.s1.toFixed(2), c: stateKey === 'conflict' ? hot : muted, style: stateKey === 'conflict' ? 'hachure' : 'solid', tag: stateKey === 'conflict' ? 'both firing!' : (stateKey === 'redacted' ? 'neither fires' : 'quiet')},
-    {label: 'doubt neuron L31N9527', val: st.doubt / 700, txt: `${Math.round(st.doubt)}`, c: stateKey === 'redacted' ? hot : muted, style: 'hachure', tag: stateKey === 'redacted' ? 'missing-data spike' : 'baseline'},
   ];
 
   rows.forEach((r, i) => {
