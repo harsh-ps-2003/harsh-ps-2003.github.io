@@ -29,7 +29,7 @@ export function mount(figure) {
     describe: l => `layer ${l}${F.attn.includes(l) ? ', full attention' : ''}: ` + COLS.map(c => `${c.name} ${pc((MODE === 'yn' ? F.mean_yn : F.mean)[c.key][l])}`).join(', ') + `, writes ${pc(R.dla[l])} of the score`,
   });
   const c = canvas(stage, (svg, w) => draw(svg, w, sc, fn => { paint = fn; }));
-  c.svg.setAttribute('aria-label', 'For each layer of kev-4b, how much of the answer each part of the prompt carries, and the share of the score the layer writes. Use the up and down arrow keys to read one layer.');
+  c.svg.setAttribute('aria-label', 'For each layer of the pointer-head model, how much of the answer each part of the prompt carries, and the share of the score the layer writes. Use the up and down arrow keys to read one layer.');
   const seg = segmented(bar, [['choice', `multiple choice, ${F.n_pairs} pairs`], ['yn', `yes or no, ${F.n_yn} pairs`]], 'choice', v => { MODE = v; seg.set(v); c.redraw(); }, 'which questions');
 }
 

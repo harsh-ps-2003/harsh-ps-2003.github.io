@@ -50,11 +50,11 @@ export function mount(figure) {
     if (tab === 'tug') {
       note.textContent = 'Ticket A goes into DeltaNet and ticket B into full attention, inside the same forward pass. DeltaNet wins on recent retractions and short negation, full attention on clues buried 95 words back.';
     } else if (mode === 'full') {
-      note.textContent = 'Both rival labs get this real ticket confidently wrong (97% and 89% YES). Click “full attention only” to see why.';
+      note.textContent = 'Two different hybrids get this real ticket confidently wrong (97% and 89% YES). Click “full attention only” to see why.';
     } else if (mode === 'attn_only') {
-      note.textContent = 'Zero out DeltaNet and Full Attention reads handed_off = true, flipping BOTH Perplexity (29% YES) and Elephant-1 (40% YES) to the right answer (NO).';
+      note.textContent = 'Zero out DeltaNet and Full Attention reads handed_off = true, flipping BOTH hybrids (29% and 40% YES) to the right answer (NO).';
     } else {
-      note.textContent = 'Cut Full Attention and DeltaNet stays hooked on the emotional hardship story, confidently predicting YES in both labs (71% and 78%). Inside the full model, DeltaNet overruled Full Attention.';
+      note.textContent = 'Cut Full Attention and DeltaNet stays hooked on the emotional hardship story, confidently predicting YES in both hybrids (71% and 78%). Inside the full model, DeltaNet overruled Full Attention.';
     }
   }
   updateNote();
@@ -87,7 +87,7 @@ function drawAutopsy(svg, W, mode) {
     const p = m[mode];
     const ok = p < 0.5;
     const c = ok ? good : hot;
-    sk.text(0, yy, m.label, {size: 14, weight: 700, color: ink});
+    sk.text(0, yy, ['a code-row hybrid', 'an answer-token hybrid'][i], {size: 14, weight: 700, color: ink});
     const w = Math.max(6, p * pw);
     sk.box(left, yy - 8, w, 16, {fill: c, stroke: c, r: 4, fillStyle: ok ? 'solid' : 'hachure', gap: 3.4, width: 1.2, rough: .5, seed: 20 + i});
     mono(left + w + 8, yy, `${Math.round(p * 100)}% YES`, {color: c, weight: 700});
@@ -124,7 +124,7 @@ function drawTug(svg, W) {
     sans(0, yy + 10, row.desc, {size: 9.6});
 
     // Two thin stacked tug bars: GLiDE-2B (top) and pplx (bottom)
-    [['GLiDE-2B', row.g2_dn, -8], ['pplx-4B', row.pplx_dn, 10]].forEach(([lbl, dn, dy], j) => {
+    [['one hybrid', row.g2_dn, -8], ['another', row.pplx_dn, 10]].forEach(([lbl, dn, dy], j) => {
       const by = yy + dy;
       const wDn = Math.max(0, dn * pw);
       const wAt = Math.max(0, (1 - dn) * pw);

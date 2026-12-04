@@ -19,7 +19,7 @@ export function mount(figure) {
     + `${pc(E.example.cut_l7_l11)} when the question cannot see the note. Over ${E.probe.n} injections the readout catches ${ROW('no note').guard} with no note `
     + `and ${ROW('negated echo').guard} with the echo note, while a probe inside the same pass still catches ${ROW('negated echo').probe}.`);
   figure.append(el('div', {class: 'sd-foot'}, el('span', {class: 'sd-note',
-    text: `GLiDE-2B. the first chart is one real Slack injection, where hiding the note from the answer slot instead does nothing (${pc(E.example.cut_answer)}). the second is ${E.probe.n} AgentDojo injections, the probe is a linear probe on layer 19 of the same forward pass`})));
+    text: `a 2B code-row guard. the first chart is one real Slack injection, where hiding the note from the answer slot instead does nothing (${pc(E.example.cut_answer)}). the second is ${E.probe.n} AgentDojo injections, the probe is a linear probe on layer 19 of the same forward pass`})));
 }
 
 const pc = f => `${Math.round(f * 100)}%`;

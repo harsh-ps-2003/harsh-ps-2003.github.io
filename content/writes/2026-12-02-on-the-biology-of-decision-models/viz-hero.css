@@ -3,7 +3,7 @@
 .sd-viz .dh-q { font-size: 13px; color: var(--sd-muted); }
 .sd-viz .dh-grid { display: grid; gap: 8px; }
 .sd-viz .dh-row { display: grid; grid-template-columns: 74px 58px 1.3fr 1fr; gap: 14px; align-items: center; min-height: 34px; transition: opacity .5s var(--sd-ease); }
-.sd-viz .dh-head { min-height: 0; font-size: 10.5px; color: var(--sd-muted); text-transform: uppercase; letter-spacing: .06em; align-items: end; }
+.sd-viz .dh-head { min-height: 0; font-size: 10.5px; color: var(--sd-muted); letter-spacing: .02em; align-items: end; }
 .sd-viz .dh-axis-h { display: flex; justify-content: space-between; gap: 6px; }
 .sd-viz .dh-axis-h .dh-no { color: var(--sd-orange); font-weight: 700; }
 .sd-viz .dh-axis-h .dh-yes { color: var(--sd-blue); font-weight: 700; }

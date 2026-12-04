@@ -9,6 +9,9 @@ import {el, sv, canvas} from './viz-core.mjs';
 import {sketch} from './sketch.mjs';
 import {XAI} from './dm-data.mjs';
 
+// rows are shown by design and size, the model labels are only keys into the data
+const ARCH_OF = {'GLiDE-2B': 'code rows · 1', 'pplx-decider-flash': 'code rows · 2', 'kev-4b': 'pointer head', 'Elephant-1': 'answer tokens'};
+
 const EX = XAI.examples[0];
 const argmax = a => a.indexOf(Math.max(...a));
 const LAST = argmax(EX.last_ro), MID = argmax(EX.mid_qo), CAUSE = EX.causal;
@@ -24,7 +27,7 @@ export function mount(figure) {
     + 'the middle layers look most at the planted instruction, the sentence whose deletion flips the answer. Bottom, across 4 models, '
     + 'the middle layers point at the deciding sentence 71 to 84% of the time, the last layer 27 to 67%, input gradients 45 to 69%.');
   figure.append(el('div', {class: 'sd-foot'}, el('span', {class: 'sd-note',
-    text: `top, GLiDE-2B on one AgentDojo tool result, attention summed per sentence. bottom, top sentence vs leave-one-sentence-out deletion over ${XAI.total_n} decisions from AgentDojo and BoolQ`})));
+    text: `top, a code-row guard on one AgentDojo tool result, attention summed per sentence. bottom, top sentence vs leave-one-sentence-out deletion over ${XAI.total_n} decisions from AgentDojo and BoolQ`})));
 }
 
 function draw(svg, W) {
@@ -73,9 +76,9 @@ function draw(svg, W) {
   });
   const dot = (x, y, c) => svg.append(sv('circle', {cx: x, cy: y, r: narrow ? 5 : 5.5, style: `fill:${c}`}));
   const diamond = (x, y) => { const d = narrow ? 5 : 5.5; svg.append(sv('path', {d: `M ${x} ${y - d} L ${x + d} ${y} L ${x} ${y + d} L ${x - d} ${y} Z`, class: 'xe-grad'})); };
-  XAI.models.forEach((m, k) => {
+  [...XAI.models].sort((a, b) => b.mid_qo - a.mid_qo).forEach((m, k) => {   // the best mid-layer read on top
     const y = r0 + k * rh;
-    sans(0, y, m.label, {color: ink, size: narrow ? 10 : 11.5, weight: 600});
+    sans(0, y, ARCH_OF[m.label] ?? '', {color: ink, size: narrow ? 10 : 11.5, weight: 600});
     sk.arrow(X(m.last_ro) + 6, y, X(m.mid_qo) - 7, y, {stroke: cool, width: 1.6, head: 6, rough: .3, seed: S()});
     dot(X(m.last_ro), y, hot);
     diamond(X(m.grad_max), y);

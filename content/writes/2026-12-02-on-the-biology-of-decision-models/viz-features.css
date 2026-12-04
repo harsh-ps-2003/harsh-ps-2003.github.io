@@ -10,7 +10,7 @@
 .sd-viz .dfe-wr { grid-column: 2 / -1; font-size: 11px; color: var(--sd-muted); }
 
 .sd-viz .dfe-prompt { background: var(--sd-card); border: 1px solid var(--sd-line); border-radius: 10px; padding: 10px 14px 12px; }
-.sd-viz .dfe-tag { display: block; font-size: 10.5px; color: var(--sd-muted); text-transform: uppercase; letter-spacing: .06em; margin: 8px 0 3px; }
+.sd-viz .dfe-tag { display: block; font-size: 10.5px; color: var(--sd-muted); letter-spacing: .02em; margin: 8px 0 3px; }
 .sd-viz .dfe-tag:first-child { margin-top: 0; }
 .sd-viz .dfe-line { margin: 0; font-family: var(--sd-mono); font-size: 12.5px; line-height: 1.9; color: var(--sd-ink); overflow-wrap: anywhere; }
 .sd-viz .dfe-t { white-space: pre-wrap; border-radius: 3px; }

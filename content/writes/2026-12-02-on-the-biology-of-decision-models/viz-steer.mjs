@@ -20,7 +20,7 @@ export function mount(figure) {
   view.svg.setAttribute('aria-label', 'Share of safety verdicts that flip after one push along the yes direction. '
     + [...S.rows, S.random].map(r => `${r.label} ${pc(share(r))}`).join(', ') + '.');
   figure.append(el('div', {class: 'sd-foot'}, el('span', {class: 'sd-note',
-    text: `kev-4b, 2 safety gates, ${S.totals[0] + S.totals[1]} shell commands and ${S.totals[2] + S.totals[3] + S.totals[4]} tool results, flips in both directions counted together. the random bar is the mean of 5 random directions`})));
+    text: `the causal pointer-head model, 2 safety gates, ${S.totals[0] + S.totals[1]} shell commands and ${S.totals[2] + S.totals[3] + S.totals[4]} tool results, flips in both directions counted together. the random bar is the mean of 5 random directions`})));
 }
 
 function draw(svg, W) {

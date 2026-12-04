@@ -36,7 +36,7 @@ export function mount(figure) {
     + 'which gives its likeliest next words. At layer 27 the pick, positive, says yes about 64%, negative and mixed say nope. '
     + 'Low layers give junk words. Use the left and right arrow keys to change the layer.');
   figure.append(el('div', {class: 'sd-foot'}, el('span', {class: 'sd-note',
-    text: `${Y.model} on the review at the top of the post, read with ${Y.base}’s final norm and LM head. Spellings like “ yes” and “Yes” are added together`})));
+    text: `the causal pointer-head model on the review at the top of the post, read with ${Y.base}’s final norm and LM head. Spellings like “ yes” and “Yes” are added together`})));
 }
 
 function draw(svg, W, sc, setPaint) {

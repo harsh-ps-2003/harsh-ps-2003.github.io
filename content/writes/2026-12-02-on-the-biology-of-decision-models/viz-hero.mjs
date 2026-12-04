@@ -5,7 +5,7 @@ import {el, segmented, reduced} from './viz-core.mjs';
 import {EXAMPLES} from './dm-data.mjs';
 
 const LO = -6, HI = 3, ZERO = -LO / (HI - LO);                    // the zero line sits two thirds of the way across
-const MISS = -0.76, WIN = 0.73;      // kev's mean top raw score over 120 decisions, pick deleted / every option there (STRIP)
+const MISS = -0.99, WIN = 0.69;      // kev's mean top raw score over 162 decisions, right answer deleted / every option there (STRIP)
 const at = v => `${(v - LO) / (HI - LO) * 100}%`;
 const pct = x => x < .01 ? '<1%' : `${Math.round(x * 100)}%`;
 const sgn = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1);
@@ -32,7 +32,7 @@ export function mount(figure) {
     return {name, row, fill, rv, pfill, pv};
   });
   const legend = el('p', {class: 'dh-reflegend'});
-  [[MISS, 'the usual top score when no option fits', 'dh-refno'], [WIN, 'the usual winner', 'dh-refyes'], [null, '0, the midpoint between them', 'dh-refzero']].forEach(([v, t, c]) =>
+  [[MISS, 'the usual top score with the right answer missing', 'dh-refno'], [WIN, 'the usual winner', 'dh-refyes'], [null, '0, the midpoint between them', 'dh-refzero']].forEach(([v, t, c]) =>
     legend.append(el('span', {class: 'dh-refitem'}, el('i', {class: `dh-sw ${c}`}), el('span', {text: v == null ? t : `${v > 0 ? '+' : '−'}${Math.abs(v).toFixed(1)} ${t}`}))));
   grid.append(legend);
   const note = el('p', {class: 'dh-note'});

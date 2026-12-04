@@ -16,7 +16,7 @@ export function mount(figure) {
   view.svg.setAttribute('aria-label', `Average accuracy over 4 tasks. No fine-tune ${pc(avg(T.rows.none))}, fine-tune everywhere ${pc(avg(T.rows.full))}, `
     + `only in the first half of the layers ${pc(avg(T.rows.early))}, only in the second half ${pc(avg(T.rows.late))}, chance ${pc(avg(T.rows.chance))}.`);
   figure.append(el('div', {class: 'sd-foot'}, el('span', {class: 'sd-note',
-    text: 'kev-4b, its LoRA adapter switched on in different layers, accuracy averaged over 4 tasks with 40 decisions each. the base model keeps the trained head in every bar'})));
+    text: 'the pointer-head model, its LoRA adapter switched on in different layers, accuracy averaged over 4 tasks with 60, 60, 60 and 50 decisions. the base model keeps the trained head in every bar'})));
 }
 
 function draw(svg, W) {
