@@ -388,11 +388,11 @@ and which blind spots you get comes down to the design.
   <p>3 ways to build a decision model. Causal Qwen3.5 with a pointer head: 1 nudge on 1 token flips 98% of safety verdicts, adding "none of these" costs 4 to 14 points and fires on up to 1 in 3 normal inputs, with the right answer deleted it stays over 80% sure of a wrong option 20 to 24% of the time, the % flags 33 to 78% of contradictions, the last line wins 67 to 76% of the time with DeltaNet and attention sharing it. Bidirectional Qwen3.5 with an answer slot: a nudge flips at most 12%, "none of these" costs 0 to 5 points, with the right answer deleted it stays over 80% sure 53 to 71% of the time, the % flags 54 to 99%, the last line wins 50 to 87%, and where it wins most DeltaNet carries it. No DeltaNet: a nudge flips at most 12%, "none of these" costs 3 to 8 points, with the right answer deleted 32 to 39%, the % flags 88 to 98%, no order effect (44 to 46%). In every design the middle layers see the clash, 90 to 100%.</p>
 </figure>
 
-- **explain decisions from the middle layers, not the last one.** its free, its in the same forward pass, and it finds the sentence that decided far more often.
-- **dont trust the softmax alone.** the score before it, and the layers inside, catch missing answers, contradictions and injections that the final % hides.
-- **dont count on a "none of these" option.** it catches junk, but it misses real gaps, and on a pointer head it costs accuracy on normal inputs. test it on your own traffic, and watch the score before the softmax too.
-- **fine-tune the first half.** the second half mostly reuses neurons the base model already had.
-- **serve faster.** most picks are settled by 80% depth, so early exit gives 2× to 6× layer speedups on easy safety tasks, and since options barely interact, long label lists can be scored in parallel off one cached context pass.
+- **explain decisions from the middle layers, not the last one -** its free, its in the same forward pass, and it finds the sentence that decided far more often.
+- **dont trust the softmax alone -** the score before it, and the layers inside, catch missing answers, contradictions and injections that the final % hides.
+- **dont count on a "none of these" option -** it catches junk, but it misses real gaps, and on a pointer head it costs accuracy on normal inputs. test it on your own traffic, and watch the score before the softmax too.
+- **fine-tune the first half -** the second half mostly reuses neurons the base model already had.
+- **serve faster -** most picks are settled by 80% depth, so early exit gives 2× to 6× layer speedups on easy safety tasks, and since options barely interact, long label lists can be scored in parallel off one cached context pass.
 
 if you do interpretability, decision models are about as clean a specimen as transformers get, one forward pass, no generated tokens, and a verdict sitting on tokens you can name. go poke at them :)
 

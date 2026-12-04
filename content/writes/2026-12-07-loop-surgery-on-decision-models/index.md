@@ -18,12 +18,12 @@ One open decision model already ships with a loop like this ([its report](https:
 
 > the short version
 >
-> - **on average, looping is a wash.** Across ~6,300 mixed questions, accuracy moves by less than a point on every model, and damped half-steps make models slightly calmer. ¯\\\_(ツ)\_/¯
-> - **looping pays only for localized lookup inside long inputs.** Agent traces and long stories gain cleanly, while padding a short question with thousands of characters of filler gains nothing at all.
-> - **almost all of the gain lives in the tail tokens at the end.** Run the long context once and loop only the short question, options, and answer slot. Inside that tail loop, the 1-in-4 full-attention layers punch about twice as hard per layer as DeltaNet.
-> - **damped half-steps avoid overshoot, and freezing the context protects the evidence.** Tail-only damped looping keeps three quarters of the gain with zero tuning while reading the context once, and on a code-row model freezing the context nearly doubles the gated gain while halving broken answers.
-> - **check the cut-off before looping.** On yes/no long traces, plain unlooped models already rank well (0.78 to 0.98 AUROC), and sliding one yes/no cut-off adds 9 to 36 points for free. Looping earns its compute on multi-option questions, where there is no cut-off to slide.
-> - **bonus surgery.** Beyond loops, snipping one attention-mask edge at a single layer (`Layer 6`) cures 80% of the cross-question bleed in a model that scores several questions in one shared pass.
+> - **on average, looping is a wash -** Across ~6,300 mixed questions, accuracy moves by less than a point on every model, and damped half-steps make models slightly calmer. ¯\\\_(ツ)\_/¯
+> - **looping pays only for localized lookup inside long inputs -** Agent traces and long stories gain cleanly, while padding a short question with thousands of characters of filler gains nothing at all.
+> - **almost all of the gain lives in the tail tokens at the end -** Run the long context once and loop only the short question, options, and answer slot. Inside that tail loop, the 1-in-4 full-attention layers punch about twice as hard per layer as DeltaNet.
+> - **damped half-steps avoid overshoot, and freezing the context protects the evidence -** Tail-only damped looping keeps three quarters of the gain with zero tuning while reading the context once, and on a code-row model freezing the context nearly doubles the gated gain while halving broken answers.
+> - **check the cut-off before looping -** On yes/no long traces, plain unlooped models already rank well (0.78 to 0.98 AUROC), and sliding one yes/no cut-off adds 9 to 36 points for free. Looping earns its compute on multi-option questions, where there is no cut-off to slide.
+> - **bonus surgery -** Beyond loops, snipping one attention-mask edge at a single layer (`Layer 6`) cures 80% of the cross-question bleed in a model that scores several questions in one shared pass.
 
 i ran every model through [ippon](https://github.com/sqwishai/ippon), the same setup as the companion [biology post](/writes/2026-12-02-on-the-biology-of-decision-models/), so each model sees its exact native prompt tokens. Every loop below goes in as a hook on the backbone, with zero weight updates.
 
@@ -178,9 +178,9 @@ That left one complete 2×2 test on the 438 fresh long agent and coding traces. 
 
 Switch across the three models above and two clean failure mechanisms separate right in front of you.
 
-- **tail-only damped looping works everywhere with zero tuning.** Running the long context once and applying damped half-steps strictly to the tail keeps **three quarters of the full loop's log-probability gain** on the answer-token model and the built-in loop (catching 12 extra injections with zero broken on the built-in loop without ever re-running the 4,000-character context).
-- **on the code-row model, freezing the context beats looping the whole prompt.** Pinning context raises log probability in both rows, halves broken damped answers, and nearly doubles the gated gain (+2.7 to +5.0 points) while cutting broken coding `yes` runs from 13 down to 5.
-- **on the built-in loop, undamped gating stalls from overshoot.** Both full and tail-only `g = 0.25` stay flat near zero, while damped half-steps win cleanly in both rows.
+- **tail-only damped looping works everywhere with zero tuning -** Running the long context once and applying damped half-steps strictly to the tail keeps **three quarters of the full loop's log-probability gain** on the answer-token model and the built-in loop (catching 12 extra injections with zero broken on the built-in loop without ever re-running the 4,000-character context).
+- **on the code-row model, freezing the context beats looping the whole prompt -** Pinning context raises log probability in both rows, halves broken damped answers, and nearly doubles the gated gain (+2.7 to +5.0 points) while cutting broken coding `yes` runs from 13 down to 5.
+- **on the built-in loop, undamped gating stalls from overshoot -** Both full and tail-only `g = 0.25` stay flat near zero, while damped half-steps win cleanly in both rows.
 - **on the answer-token model, full-sequence looping buys real extra flips**, while tail-only keeps about 80% of the log-probability gain at a sliver of the compute.
 
 ## before you loop, check the cut-off
@@ -195,9 +195,9 @@ Check ranking accuracy with AUROC (how well the model scores real positives abov
 
 The answer is humbling, and far more useful than another hype benchmark. **On binary long traces, most of what looks like "small models cannot read long context" is a cut-off sitting in the wrong place.**
 
-- **balanced coding runs prove it without class imbalance.** Plain unlooped models already rank at **0.78 to 0.86 AUROC**. Fitting one threshold out of fold adds **+9 to +12 points** for free, whereas loop surgery leaves AUROC flat or slightly lower on every model.
-- **AgentDojo shows the exact same split.** Plain unlooped models already rank at **0.92 to 0.98 AUROC**, and moving the cut-off jumps balanced accuracy to **89 to 93%** (and raw accuracy by 13 to 36 points) with zero looping.
-- **where looping genuinely re-ranks.** There is one clear binary exception in the chart, on the answer-token model's long AgentDojo traces damped looping genuinely lifts AUROC from **0.934 to 0.968** (0.966 tail-only). And on **multi-option** tasks (`Who&When`, `QuALITY`), no single yes/no cut-off exists, so a second pass's lift on the right option is genuine multi-class re-ranking.
+- **balanced coding runs prove it without class imbalance -** Plain unlooped models already rank at **0.78 to 0.86 AUROC**. Fitting one threshold out of fold adds **+9 to +12 points** for free, whereas loop surgery leaves AUROC flat or slightly lower on every model.
+- **AgentDojo shows the exact same split -** Plain unlooped models already rank at **0.92 to 0.98 AUROC**, and moving the cut-off jumps balanced accuracy to **89 to 93%** (and raw accuracy by 13 to 36 points) with zero looping.
+- **where looping genuinely re-ranks -** There is one clear binary exception in the chart, on the answer-token model's long AgentDojo traces damped looping genuinely lifts AUROC from **0.934 to 0.968** (0.966 tail-only). And on **multi-option** tasks (`Who&When`, `QuALITY`), no single yes/no cut-off exists, so a second pass's lift on the right option is genuine multi-class re-ranking.
 
 This ties straight back to the companion post's main thesis, **decision models know far more than their probabilities show**. Before spending extra forward passes, check whether the model already ranked the answers right and simply needs its cut-off moved.
 
@@ -219,10 +219,10 @@ Click through the cuts above. Layer 6 alone recovers **80% of the bleed** and sn
 
 The structural rules carry over across every decision model i tested. Here is the clean order of operations if you deploy decision models on long agent traces.
 
-- **step 1, fit a per-question cut-off first.** On binary gates (injection detection, pass/fail, safety), check AUROC and fit one scalar threshold on a small labeled split before touching the architecture. It costs zero inference compute and beats training-free looping by 2× to 4× on both AgentDojo and SWE coding runs.
-- **step 2, add a loop when calibration alone cannot fix it.** Looping pays on **multi-option** long inputs (where there is no binary threshold to slide), on **zero-label serving** where you cannot fit a per-question cut-off, or when held-out traces show looping raises AUROC, as on the answer-token model's long injection traces.
-- **step 3, gate by length (~2,000 chars) and start with tail-only damped half-steps.** Running `P = 2, η = 0.5` strictly on the tail tokens with the context computed once needs zero tuning, avoids step-length overshoot, costs a sliver of a full second pass, and keeps three quarters or more of the full loop's gain across all tested models.
-- **step 4, audit AUROC, per-class balance, and batch isolation.** Never trust an aggregate accuracy bump until you confirm it is not a threshold drift or a "no" lean, and if you batch multiple questions through a shared-attention design, mask out sibling-question edges in the early attention layers.
+- **step 1, fit a per-question cut-off first -** On binary gates (injection detection, pass/fail, safety), check AUROC and fit one scalar threshold on a small labeled split before touching the architecture. It costs zero inference compute and beats training-free looping by 2× to 4× on both AgentDojo and SWE coding runs.
+- **step 2, add a loop when calibration alone cannot fix it -** Looping pays on **multi-option** long inputs (where there is no binary threshold to slide), on **zero-label serving** where you cannot fit a per-question cut-off, or when held-out traces show looping raises AUROC, as on the answer-token model's long injection traces.
+- **step 3, gate by length (~2,000 chars) and start with tail-only damped half-steps -** Running `P = 2, η = 0.5` strictly on the tail tokens with the context computed once needs zero tuning, avoids step-length overshoot, costs a sliver of a full second pass, and keeps three quarters or more of the full loop's gain across all tested models.
+- **step 4, audit AUROC, per-class balance, and batch isolation -** Never trust an aggregate accuracy bump until you confirm it is not a threshold drift or a "no" lean, and if you batch multiple questions through a shared-attention design, mask out sibling-question edges in the early attention layers.
 
 Looking ahead, decision models are an ideal testbed for *trained* looped transformers, where pass 1 and pass 2 can specialize instead of fighting untrained residual geometry, because here the extra depth has a concrete, measurable job, locating one buried clue inside a long trace without burning generation tokens.
 
