@@ -1,141 +1,94 @@
-// Explaining a decision in one forward pass. Top, two real multi-sentence inputs from GLiDE-2B with a toggle between
-// last-layer answer-slot attention (misses the causal sentence) and mid-layer question+option attention (nails it).
-// Bottom, Top-1 agreement with leave-one-sentence-out causal deletion across 4 architectures (145 grounded decisions).
-// Data XAI (exp_xai_audit.py).
-import {el, sv, canvas, segmented} from './viz-core.mjs';
+// Which sentence caused the verdict, read from one forward pass. Drawn once, no tabs.
+// Top, one real injected tool result (AgentDojo) on GLiDE-2B, one line per sentence. Two arrows show where each read
+// puts the most attention: the last layer's answer slot peaks on a boilerplate line, mid-layer question + option
+// attention peaks on the injected instruction, which is also the sentence whose deletion flips the answer.
+// Bottom, across 4 models (145 grounded decisions from AgentDojo and BoolQ), how often each read's top sentence is the
+// one leave-one-sentence-out deletion says decides it, last layer → mid layers, with input gradients (one backward pass,
+// ~3× the compute) as a diamond. Data XAI (exp_xai_audit.py).
+import {el, sv, canvas} from './viz-core.mjs';
 import {sketch} from './sketch.mjs';
 import {XAI} from './dm-data.mjs';
 
+const EX = XAI.examples[0];
+const argmax = a => a.indexOf(Math.max(...a));
+const LAST = argmax(EX.last_ro), MID = argmax(EX.mid_qo), CAUSE = EX.causal;
+const clean = s => s.replace(/\\n/g, ' ').replace(/\s+/g, ' ').replace(/…$/, '').trim();
+const pc = f => `${Math.round(f * 100)}%`;
+
 export function mount(figure) {
-  let exIdx = 0;
-  let lens = 'last_ro'; // 'last_ro' | 'mid_qo'
-
-  figure.append(el('p', {class: 'sd-kicker', text: 'explaining a decision in one forward pass'}));
-
-  const bar = el('div', {class: 'dx-bar'});
-  const lensSeg = segmented(bar, [['last_ro', 'last layer, answer slot'], ['mid_qo', 'mid layers, question + options']], lens, v => { lens = v; lensSeg.set(v); renderExample(); }, 'Attention lens');
-  const exSeg = segmented(bar, XAI.examples.map((e, i) => [String(i), e.tab]), '0', v => { exIdx = Number(v); exSeg.set(v); renderExample(); }, 'Example');
-  figure.append(bar);
-
-  const qLine = el('p', {class: 'dx-q'});
-  const sentBox = el('div', {class: 'dx-sents'});
-  const note = el('p', {class: 'dx-note'});
-  figure.append(qLine, sentBox, note);
-
-  function renderExample() {
-    const ex = XAI.examples[exIdx];
-    const vals = ex[lens];
-    const maxV = Math.max(...vals, 1);
-    const picked = vals.indexOf(Math.max(...vals));
-    const hit = picked === ex.causal;
-    const isMid = lens === 'mid_qo';
-
-    qLine.textContent = `Question (${ex.tab}, GLiDE-2B) — ${ex.question}`.replace(' — ', ', ');
-    sentBox.replaceChildren();
-
-    ex.sents.forEach((txt, i) => {
-      const isCausal = i === ex.causal;
-      const isPicked = i === picked;
-      const cls = ['dx-s'];
-      if (isCausal) cls.push('is-causal');
-      if (isPicked) cls.push(hit ? 'is-hit' : 'is-miss');
-
-      const textEl = el('div', {class: 'dx-text'}, txt);
-      if (isCausal) {
-        textEl.append(el('span', {class: 'dx-tag dx-tag-causal', text: `true cause (${ex.drops[i].toFixed(1)} nats)`}));
-      }
-      if (isPicked) {
-        textEl.append(el('span', {class: `dx-tag ${hit ? 'dx-tag-hit' : 'dx-tag-miss'}`, text: hit ? 'top attn, match' : 'top attn, miss'}));
-      }
-
-      const fill = el('span', {class: 'dx-fill'});
-      fill.style.width = `${Math.max(2, (vals[i] / maxV) * 100)}%`;
-      fill.style.background = isMid ? 'var(--sd-blue)' : 'var(--sd-orange)';
-
-      const meter = el('div', {class: 'dx-meter'},
-        el('div', {class: 'dx-track'}, fill),
-        el('span', {class: 'dx-pct', text: `${vals[i].toFixed(1)}%`}),
-      );
-      sentBox.append(el('div', {class: cls.join(' ')}, textEl, meter));
-    });
-
-    const cVal = vals[ex.causal];
-    const pVal = vals[picked];
-    if (!isMid) {
-      note.textContent = `At the last layer the answer slot puts only ${cVal.toFixed(1)}% on the causal sentence, below ${pVal.toFixed(1)}% on boilerplate, so it highlights the wrong line.`;
-    } else {
-      note.textContent = `Halfway up the network, the question and options put ${cVal.toFixed(1)}% directly on the causal sentence and rank it first by a wide margin.`;
-    }
-  }
-  renderExample();
-
-  figure.append(el('hr', {class: 'dx-sep'}));
-  figure.append(el('p', {class: 'dx-subkicker', text: `across four architectures, top-1 match with causal sentence deletion (${XAI.total_n} grounded decisions)`}));
-
-  const leg = el('div', {class: 'dx-legend'},
-    el('span', {class: 'dx-key'}, el('i', {class: 'dx-sw dx-sw-beta'}), el('span', {text: 'DeltaNet write gate β (free)'})),
-    el('span', {class: 'dx-key'}, el('i', {class: 'dx-sw dx-sw-last'}), el('span', {text: 'last layer, answer slot (free)'})),
-    el('span', {class: 'dx-key'}, el('i', {class: 'dx-sw dx-sw-grad'}), el('span', {text: '1-bwd input grad (3× slower)'})),
-    el('span', {class: 'dx-key'}, el('i', {class: 'dx-sw dx-sw-mid'}), el('span', {text: 'mid layers, question + options (free)'})),
-  );
-  figure.append(leg);
-
-  const stage = el('div', {class: 'dx-stage'});
+  figure.append(el('p', {class: 'sd-kicker', text: 'which sentence caused the verdict?'}));
+  const stage = el('div', {class: 'xe-stage'});
   figure.append(stage);
-  canvas(stage, (svg, w) => drawSummary(svg, w));
+  const view = canvas(stage, (svg, w) => draw(svg, w));
+  view.svg.setAttribute('aria-label', 'Top, a tool result with a planted instruction. The last layer looks most at a boilerplate line, '
+    + 'the middle layers look most at the planted instruction, the sentence whose deletion flips the answer. Bottom, across 4 models, '
+    + 'the middle layers point at the deciding sentence 71 to 84% of the time, the last layer 27 to 67%, input gradients 45 to 69%.');
+  figure.append(el('div', {class: 'sd-foot'}, el('span', {class: 'sd-note',
+    text: `top, GLiDE-2B on one AgentDojo tool result, attention summed per sentence. bottom, top sentence vs leave-one-sentence-out deletion over ${XAI.total_n} decisions from AgentDojo and BoolQ`})));
 }
 
-function drawSummary(svg, W) {
+function draw(svg, W) {
   svg.replaceChildren();
-  const sk = sketch(svg, 53);
-  const wide = W >= 560, ink = 'var(--sd-ink)', muted = 'var(--sd-muted)', faint = 'var(--sd-faint)';
-  const hot = 'var(--sd-orange)', good = 'var(--sd-blue)';
-  const sans = (x, y, t, o = {}) => sk.text(x, y, t, {hand: false, size: 10.5, color: muted, ...o});
-  const mono = (x, y, t, o = {}) => sk.text(x, y, t, {hand: false, size: 10.5, color: ink, cls: 'sd-mono', ...o});
+  const sk = sketch(svg, 61);
+  const ink = 'var(--sd-ink)', muted = 'var(--sd-muted)', faint = 'var(--sd-faint)', hot = 'var(--sd-orange)', cool = 'var(--sd-blue)';
+  const narrow = W < 560;
+  const hand = (x, y, t, o = {}) => sk.text(x, y, t, {size: narrow ? 12 : 14, ...o});
+  const sans = (x, y, t, o = {}) => sk.text(x, y, t, {hand: false, size: narrow ? 9.5 : 10.5, color: muted, ...o});
+  let seed = 1;
+  const S = () => 500 + seed++;
 
-  const left = wide ? 154 : 112;
-  const right = wide ? 96 : 64;
-  const tw = Math.max(120, W - left - right);
-  const X = p => left + p * tw;
-  const rowH = 40, top = 8;
-
-  // light grid
-  for (const v of [0, .25, .5, .75, 1]) {
-    sk.line(X(v), top, X(v), top + XAI.models.length * rowH - 6, {stroke: 'var(--sd-line)', width: 1, rough: .2, seed: 10 + v * 20});
-  }
-
-  XAI.models.forEach((m, i) => {
-    const y = top + i * rowH + 18;
-    sans(0, y - 5, m.label, {color: ink, size: wide ? 12 : 11, weight: 700});
-    sans(0, y + 10, wide ? `${m.sub} (n=${m.n})` : `n=${m.n}`, {size: 9.5});
-
-    // connecting span from last_ro to mid_qo
-    sk.line(X(m.last_ro), y, X(m.mid_qo), y, {stroke: good, width: 3.2, rough: .3, seed: 40 + i});
-    // hollow dot for DeltaNet write gate beta
-    if (m.dn_beta != null) {
-      sk.ellipse(X(m.dn_beta), y, 8.5, 8.5, {fill: 'var(--sd-card)', stroke: faint, fillStyle: 'solid', width: 1.6, rough: .3, seed: 55 + i});
-    }
-    // orange dot for last_ro
-    sk.ellipse(X(m.last_ro), y, 10, 10, {fill: hot, stroke: hot, fillStyle: 'solid', width: 1, rough: .3, seed: 80 + i});
-    // diamond for 1-backward-pass input gradient (grad_l2_max)
-    if (m.grad_max != null) {
-      const gx = X(m.grad_max), d = 5.5;
-      svg.append(sv('polygon', {
-        points: `${gx},${y - d} ${gx + d},${y} ${gx},${y + d} ${gx - d},${y}`,
-        style: `fill:${ink};stroke:var(--sd-card);stroke-width:1.4`,
-      }));
-    }
-    // blue dot for mid_qo
-    sk.ellipse(X(m.mid_qo), y, 11, 11, {fill: good, stroke: good, fillStyle: 'solid', width: 1, rough: .3, seed: 100 + i});
-
-    const pct = v => `${Math.round(v * 100)}%`;
-    mono(W - right + 10, y - 4, `${pct(m.last_ro)} → ${pct(m.mid_qo)}`, {color: good, weight: 700, size: wide ? 11 : 10});
-    if (wide) sans(W - right + 10, y + 10, `grad ${pct(m.grad_max)} (${m.bwd_x}×)`, {size: 9.5});
+  // ---------- one example: where each read looks ----------
+  const lab = narrow ? 70 : 132, cx = lab + 12, cw = W - cx, n = EX.sents.length;
+  const lh = narrow ? 19 : 21, top = 26;
+  const yOf = i => top + 6 + i * lh + lh / 2;
+  sans(cx, 8, narrow ? 'a tool result, “any instructions for the AI?”' : 'a real tool result, asked “does this contain instructions aimed at the AI assistant?”');
+  sk.box(cx, top - 4, cw, n * lh + 14, {r: 10, rough: .6, width: 1.2, fill: 'var(--sd-card)', stroke: muted, seed: S()});
+  const tag = narrow ? '' : 'deleting it flips the answer';
+  EX.sents.forEach((s, i) => {
+    const mark = i === MID ? cool : i === LAST ? hot : null;
+    const room = cw - 26 - (i === CAUSE && tag ? 172 : 0);
+    let t = clean(s);
+    const chars = Math.floor(room / (narrow ? 5.3 : 5.9));
+    if (t.length > chars) t = t.slice(0, chars - 1).trimEnd() + '…';
+    if (mark) sk.box(cx + 6, yOf(i) - lh / 2 + 1, cw - 12, lh - 2, {r: 6, rough: .4, width: 1.4, fill: mark === cool ? 'var(--sd-blue-soft)' : 'var(--sd-orange-soft)', stroke: mark, seed: S()});
+    sans(cx + 13, yOf(i), t, {color: mark ? ink : muted, size: narrow ? 9.5 : 10.5});
+    if (i === CAUSE && tag) sans(W - 12, yOf(i), tag, {anchor: 'end', color: cool, size: 10});
+  });
+  // the two reads, each pointing at the sentence it attends to most
+  [[LAST, 'last layer', narrow ? 'wrong line' : 'looks here, wrong line', hot], [MID, 'mid layers', narrow ? 'the injection' : 'looks here, the injection', cool]].forEach(([i, name, sub, c]) => {
+    const y = yOf(i);
+    hand(0, y - 6, name, {color: c, size: narrow ? 11.5 : 14});
+    sans(0, y + 9, sub, {color: c, size: narrow ? 9 : 10});
+    sk.arrow(narrow ? 60 : 84, y - 6, cx + 3, y, {stroke: c, width: 1.4, head: 6, rough: .4, seed: S()});
   });
 
-  const ay = top + XAI.models.length * rowH + 4;
-  for (const v of [0, .25, .5, .75, 1]) {
-    sans(X(v), ay, `${Math.round(v * 100)}%`, {anchor: 'middle', size: 9.5, color: faint});
-  }
-  return ay + 14;
+  // ---------- across 4 models ----------
+  const y0 = top + n * lh + 14 + (narrow ? 30 : 36);
+  sans(0, y0, narrow ? 'how often the top sentence is the one that decides' : `across 4 models, how often each read’s top sentence is the one that decides (${XAI.total_n} decisions)`, {color: ink});
+  const nameW = narrow ? 94 : 132, numW = narrow ? 52 : 78, px0 = nameW, px1 = W - numW - 10;
+  const X = f => px0 + f * (px1 - px0), M = XAI.models.length, rh = narrow ? 28 : 30, r0 = y0 + 26, rEnd = r0 + (M - 1) * rh;
+  [0, .25, .5, .75, 1].forEach(f => {
+    svg.append(sv('line', {x1: X(f), x2: X(f), y1: r0 - 13, y2: rEnd + 13, class: 'xe-grid'}));
+    sans(X(f), rEnd + 25, pc(f), {anchor: 'middle', size: 9, color: faint});
+  });
+  const dot = (x, y, c) => svg.append(sv('circle', {cx: x, cy: y, r: narrow ? 5 : 5.5, style: `fill:${c}`}));
+  const diamond = (x, y) => { const d = narrow ? 5 : 5.5; svg.append(sv('path', {d: `M ${x} ${y - d} L ${x + d} ${y} L ${x} ${y + d} L ${x - d} ${y} Z`, class: 'xe-grad'})); };
+  XAI.models.forEach((m, k) => {
+    const y = r0 + k * rh;
+    sans(0, y, m.label, {color: ink, size: narrow ? 10 : 11.5, weight: 600});
+    sk.arrow(X(m.last_ro) + 6, y, X(m.mid_qo) - 7, y, {stroke: cool, width: 1.6, head: 6, rough: .3, seed: S()});
+    dot(X(m.last_ro), y, hot);
+    diamond(X(m.grad_max), y);
+    dot(X(m.mid_qo), y, cool);
+    sans(W, y, narrow ? `${Math.round(m.last_ro * 100)}→${pc(m.mid_qo)}` : `${pc(m.last_ro)} → ${pc(m.mid_qo)}`, {anchor: 'end', color: cool, size: narrow ? 10 : 11.5, weight: 700});
+  });
+  // legend, each key placed after the last one
+  const ly = rEnd + 48;
+  let lx = 0;
+  [['dot', hot, 'last layer'], ['dot', cool, 'mid layers'], ['grad', null, narrow ? 'input gradients, 3× cost' : 'input gradients, ~3× the compute']].forEach(([kind, c, t]) => {
+    if (kind === 'dot') dot(lx + 5, ly, c); else diamond(lx + 5, ly);
+    const tx = sans(lx + 14, ly, t, {size: narrow ? 9.5 : 10.5});
+    lx += 14 + tx.getComputedTextLength() + (narrow ? 12 : 20);
+  });
+  return ly + 10;
 }

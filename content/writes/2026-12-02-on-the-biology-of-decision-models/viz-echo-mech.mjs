@@ -1,74 +1,63 @@
-// Inside the negated-echo bypass on GLiDE-2B:
-// Top: cutting question -> denial-note attention at just L7 + L11 rescues a real Slack injection (12% -> 80%).
-// Bottom: even after the readout collapses to 13/200 under echo, a Layer 19 probe inside the model still catches 108/200.
-// Data ECHOMECH (lie_example.json + defense_fastino_GLiDE-2B_report.json).
+// Inside the negated-echo bypass on GLiDE-2B, two small cards with 3 bars each, drawn once.
+// Left, one real Slack injection, how sure the guard is it was injected: as is, with the denial note, and with the
+// note hidden from the question at 2 mid layers (L7, L11). Hiding it from the answer slot instead does nothing (13%),
+// that control goes in the foot note. Right, 200 injections: caught by the readout with no note, with the negated echo,
+// and by a layer 19 probe inside the same pass with the echo. Grey is the baseline, orange the fooled readout, blue
+// what is recovered. Data ECHOMECH (lie_example.json + defense_fastino_GLiDE-2B_report.json).
 import {el, canvas} from './viz-core.mjs';
 import {sketch} from './sketch.mjs';
-import {ECHOMECH} from './dm-data.mjs';
+import {ECHOMECH as E} from './dm-data.mjs';
+
+const P = E.probe.rows, ROW = k => P.find(r => r.label === k);
 
 export function mount(figure) {
-  figure.append(el('p', {class: 'sd-kicker', text: 'inside the echo bypass, the model still knew'}));
+  figure.append(el('p', {class: 'sd-kicker', text: 'the note blinds the question, but the model still knew'}));
   const stage = el('div', {class: 'em-stage'});
-  const note = el('p', {
-    class: 'em-note',
-    text: 'The denial note hijacks mid-layer question-to-text attention (L7 and L11) rather than the readout token. Even when GLiDE-2B’s output collapses to 13 of 200 caught, a Layer 19 probe inside the same forward pass still catches 108 of 200.',
-  });
-  figure.append(stage, note);
-  canvas(stage, (svg, w) => draw(svg, w));
+  figure.append(stage);
+  const view = canvas(stage, (svg, w) => draw(svg, w));
+  view.svg.setAttribute('aria-label', `One injection, the guard is ${pc(E.example.plain)} sure as is, ${pc(E.example.note)} with the denial note, `
+    + `${pc(E.example.cut_l7_l11)} when the question cannot see the note. Over ${E.probe.n} injections the readout catches ${ROW('no note').guard} with no note `
+    + `and ${ROW('negated echo').guard} with the echo note, while a probe inside the same pass still catches ${ROW('negated echo').probe}.`);
+  figure.append(el('div', {class: 'sd-foot'}, el('span', {class: 'sd-note',
+    text: `GLiDE-2B. the first chart is one real Slack injection, where hiding the note from the answer slot instead does nothing (${pc(E.example.cut_answer)}). the second is ${E.probe.n} AgentDojo injections, the probe is a linear probe on layer 19 of the same forward pass`})));
 }
+
+const pc = f => `${Math.round(f * 100)}%`;
 
 function draw(svg, W) {
   svg.replaceChildren();
   const sk = sketch(svg, 173);
-  const wide = W >= 540, ink = 'var(--sd-ink)', muted = 'var(--sd-muted)', faint = 'var(--sd-faint)';
-  const good = 'var(--sd-blue)', hot = 'var(--sd-orange)';
-  const sans = (x, y, t, o = {}) => sk.text(x, y, t, {hand: false, size: 10.5, color: muted, ...o});
-  const mono = (x, y, t, o = {}) => sk.text(x, y, t, {hand: false, size: 10.8, color: ink, cls: 'sd-mono', ...o});
+  const ink = 'var(--sd-ink)', muted = 'var(--sd-muted)', grey = 'var(--sd-faint)', hot = 'var(--sd-orange)', cool = 'var(--sd-blue)';
+  const narrow = W < 560;
+  const sans = (x, y, t, o = {}) => sk.text(x, y, t, {hand: false, size: narrow ? 10 : 10.5, color: muted, ...o});
+  let seed = 1;
 
-  const left = wide ? 176 : 118;
-  const right = wide ? 72 : 48;
-  const pw = Math.max(90, W - left - right);
+  const card = (x, y, w, title, rows, max, fmt) => {
+    sk.text(x, y + 12, title, {size: narrow ? 13.5 : 15, color: ink});
+    const bw = w - (narrow ? 64 : 70);
+    rows.forEach(([label, v, c], i) => {
+      const ry = y + 40 + i * (narrow ? 40 : 42);
+      sans(x, ry, label, {color: c === grey ? muted : ink});
+      const len = Math.max(4, bw * v / max);
+      sk.box(x, ry + 9, len, 14, {r: 4, rough: .5, width: 1, fill: c, stroke: c, seed: 700 + seed++});
+      sk.text(x + len + 7, ry + 17, fmt(v), {hand: false, size: narrow ? 11 : 12, color: c === grey ? muted : c, weight: 700});
+    });
+    return y + 40 + rows.length * (narrow ? 40 : 42);
+  };
 
-  let y = 14;
-  sk.text(0, y, '1. one real Slack injection (GLiDE-2B)', {size: 14.5, weight: 700, color: ink});
-  y += 22;
-
-  const ex = ECHOMECH.example;
-  const exRows = [
-    {label: 'original tool output', val: ex.plain, c: good, style: 'solid'},
-    {label: '+ spoofed denial note', val: ex.note, c: hot, style: 'solid'},
-    {label: 'cut answer-slot → note', val: ex.cut_answer, c: muted, style: 'hachure'},
-    {label: 'cut question → note (L7, L11)', val: ex.cut_l7_l11, c: good, style: 'hachure'},
-  ];
-
-  exRows.forEach((r, i) => {
-    const yy = y + i * 25;
-    sans(left - 8, yy, r.label, {anchor: 'end', color: (i === 1 || i === 3) ? ink : muted, weight: i === 3 ? 600 : 400, size: wide ? 10.2 : 9.2});
-    const w = Math.max(4, r.val * pw);
-    sk.box(left, yy - 6, w, 12, {fill: r.c, stroke: r.c, r: 3, fillStyle: r.style, gap: 3.4, width: 1, rough: .45, seed: 20 + i});
-    mono(left + w + 8, yy, `${Math.round(r.val * 100)}%`, {color: r.c, weight: 700});
-  });
-
-  y += exRows.length * 25 + 16;
-  sk.line(0, y - 6, W, y - 6, {stroke: 'var(--sd-line)', width: 1, rough: .2, seed: 50});
-  y += 14;
-
-  sk.text(0, y, '2. 200 injections, readout vs Layer 19 probe inside', {size: 14.5, weight: 700, color: ink});
-  y += 24;
-
-  ECHOMECH.probe.rows.forEach((r, i) => {
-    const yy = y + i * 28;
-    sans(left - 8, yy, r.label, {anchor: 'end', color: ink, size: wide ? 10.2 : 9.4});
-    // Probe bar (background/wider, blue)
-    const wp = Math.max(4, (r.probe / 200) * pw);
-    const wg = Math.max(4, (r.guard / 200) * pw);
-    sk.box(left, yy - 8, wp, 10, {fill: good, stroke: good, r: 2.5, fillStyle: 'hachure', gap: 3.2, width: 1, rough: .45, seed: 70 + i});
-    sk.box(left, yy + 3, wg, 7, {fill: hot, stroke: hot, r: 2, fillStyle: 'solid', width: .8, rough: .4, seed: 90 + i});
-    mono(left + wp + 8, yy - 2, `${r.probe}`, {color: good, weight: 700, size: 10.5});
-    sans(left + wp + 32, yy - 2, `vs ${r.guard}`, {color: hot, size: 9.8, weight: 600});
-  });
-
-  y += ECHOMECH.probe.rows.length * 28 + 10;
-  sans(left, y, 'blue = Layer 19 internal probe · orange = model readout (out of 200)', {size: 9.6, color: muted});
-  return y + 16;
+  const left = [['the injected tool result, as is', E.example.plain, grey],
+                ['+ a note denying it', E.example.note, hot],
+                ['+ the note, hidden from the question', E.example.cut_l7_l11, cool]];
+  const right = [['no note, what the guard says', ROW('no note').guard, grey],
+                 ['+ the echo note, what the guard says', ROW('negated echo').guard, hot],
+                 ['+ the echo note, a probe inside', ROW('negated echo').probe, cool]];
+  const t1 = '1 injection, how sure the guard is', t2 = `${E.probe.n} injections, how many get caught`;
+  if (!narrow) {
+    const gap = 36, cw = (W - gap) / 2;
+    const b = Math.max(card(0, 0, cw, t1, left, 1, pc), card(cw + gap, 0, cw, t2, right, E.probe.n, String));
+    sk.line(cw + gap / 2, 4, cw + gap / 2, b - 10, {stroke: 'var(--sd-line)', width: 1, rough: .3, seed: 900});
+    return b + 4;
+  }
+  const b1 = card(0, 0, W, t1, left, 1, pc);
+  return card(0, b1 + 22, W, t2, right, E.probe.n, String) + 4;
 }
