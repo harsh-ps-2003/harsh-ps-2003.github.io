@@ -8,3 +8,13 @@ article table { max-width: 100%; }
   article table { width: 100%; table-layout: fixed; font-size: 12px; }
   article th, article td { overflow-wrap: anywhere; padding: 4px 5px; vertical-align: top; }
 }
+
+/* "how i measured it", the method detail, folded away for skimmers */
+details.dm-how { margin: 4px 0 26px; padding: 0 16px; border-left: 2px solid var(--figure-line, #dcdbd5); }
+details.dm-how > summary { cursor: pointer; list-style: none; font-size: .88em; color: color-mix(in srgb, var(--text-color) 62%, transparent); padding: 4px 0; user-select: none; }
+details.dm-how > summary::-webkit-details-marker { display: none; }
+details.dm-how > summary::before { content: "+"; display: inline-block; width: 1.1em; font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace; }
+details.dm-how[open] > summary::before { content: "−"; }
+details.dm-how[open] > summary { margin-bottom: 6px; }
+details.dm-how p, details.dm-how li, details.dm-how td, details.dm-how th { font-size: .92em; }
+details.dm-how .dm-eq { font-size: .86em; }
