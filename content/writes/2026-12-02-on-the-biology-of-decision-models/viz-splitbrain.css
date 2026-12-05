@@ -1,8 +1,4 @@
-.sd-viz .sb-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 12px; }
+.sd-viz .sb-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 14px; }
 .sd-viz .sb-stage { width: 100%; }
-.sd-viz .sb-note { font-size: 12.5px; color: var(--sd-ink); margin: 6px 0 0; }
-.sd-viz .sb-hit { fill: transparent; stroke: none; }
-.sd-viz .sb-half[role="button"] { cursor: pointer; outline: none; }
-.sd-viz .sb-half[role="button"]:hover .sb-hit { fill: var(--sd-ink); fill-opacity: .05; }
-.sd-viz .sb-half[role="button"]:focus-visible .sb-hit { stroke: var(--sd-ink); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.sd-viz .sb-note { font-size: 12.5px; color: var(--sd-ink); margin: 8px 0 0; }
 .sd-viz .sb-gyri { opacity: .55; }

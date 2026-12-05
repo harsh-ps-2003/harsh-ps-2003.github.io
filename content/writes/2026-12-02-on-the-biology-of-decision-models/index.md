@@ -201,17 +201,17 @@ the denial note hijacks the question's attention in the middle of the network, n
 
 ### two hemispheres fighting inside one forward pass
 
-Qwen3.5 stacks 3 DeltaNet layers for every full-attention layer, and the 2 kinds act like 2 hemispheres with different reflexes, and on real production inputs they sometimes fight and the wrong one wins.
+Qwen3.5 stacks 3 DeltaNet layers for every full-attention layer, and the 2 kinds act like 2 hemispheres with different reflexes. sometimes they fight, and the wrong one wins.
 
-the same split-brain trick shows who does what in general, feed ticket A into DeltaNet and ticket B into full attention. DeltaNet wins when the text takes something back near the end, and on short negation. full attention wins whenever the deciding clue is buried far back in the text.
+the same split-brain trick shows who does what in general, feed ticket A into DeltaNet and ticket B into full attention. DeltaNet wins on short negation, and in one of the 2 hybrids also when the text takes something back near the end. full attention wins when the deciding clue is buried far back in the text.
 
-and on real support tickets that tug-of-war can break **2 different hybrids the same way**.
+and on one ticket from a customer-service test set, that tug-of-war breaks **2 different hybrids the same way**.
 
 <figure class="diagram sd-viz" data-viz="splitbrain">
   <p>DeltaNet and full attention drawn as the 2 halves of one brain. on one support ticket whose state already logs handed_off = true, so the right answer is no, a code-row hybrid says yes at 97% and an answer-token hybrid at 89%. switch DeltaNet off and full attention alone gets both right (29% and 40% yes), switch full attention off and DeltaNet alone still says yes (71% and 78%). in the split-brain swap, ticket A into DeltaNet and ticket B into full attention, DeltaNet wins when something is taken back near the end (92% and 50% of 12 swaps) and on short negation (83% and 67%), full attention wins when the clue sits far back (83% and 100%).</p>
 </figure>
 
-both get it wrong for the same reason. DeltaNet stays hooked on the overall story and overrules full attention, which had read the one line that mattered.
+in both, the half that had it right gets outvoted.
 
 ## what the softmax hides
 
