@@ -51,6 +51,8 @@ export function sketch(svg, seed = 1) {
     box(x, y, w, h, o = {}) {
       return paint(gen.path(roundRect(x, y, w, h, o.r ?? 10), opts(o)), o);
     },
+    // any svg path, rough.js wobbles it and fills it like a box
+    path(d, o = {}) { return paint(gen.path(d, opts(o)), o); },
     ellipse(cx, cy, w, h, o = {}) { return paint(gen.ellipse(cx, cy, w, h, opts(o)), o); },
     line(x1, y1, x2, y2, o = {}) { return paint(gen.line(x1, y1, x2, y2, opts(o)), o); },
     curve(points, o = {}) { return paint(gen.curve(points, opts(o)), o); },

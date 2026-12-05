@@ -16,11 +16,11 @@ basically they are kinda everywhere now (bloody 20ish percent of openrouter is n
 
 > tldr :
 >
-> - **it never compares your options -** sorry to break your heart, but there is no judge weighing the candidates in there (｡•́︿•̀｡). each option just gets asked "yes?" on its own, and the softmax rescales those separate answers to add up to 100%. in a pointer head the whole decision head is basically 1 fixed vector, and read through the base model it literally means "yes", in 5 languages. give every option its own prompt, where they never even see each other, and the models still make 85 to 99% of the same picks.
-> - **it believes whatever it read last -** give it 2 lines that say opposite things and it picks a side anyway, 77 to 95% sure, often just whichever line came last. swap the 2 lines and the answer flips with them. yet inside, the middle layers catch 99 to 100% of these clashes.
-> - **1 nudge and a safety gate lets everything through -** push 1 vector inside a pointer-head model, learned with 0 safety examples, and it approves every shell command it had blocked and waves through every prompt injection it had caught.
+> - **it never compares your options -** sorry to break your heart, but there is no judge weighing the options in there (｡•́︿•̀｡). each option just gets asked "yes?" on its own, and the softmax rescales those separate answers to add up to 100%. in a pointer head the whole decision head is basically 1 fixed vector, and read through the base model it literally means "yes", in 5 languages. give every option its own prompt, where they never even see each other, and the models still make 85 to 99% of the same picks.
+> - **it believes whatever it read last -** if you give it 2 lines that say opposite things, it will still pick a side anyway, 77 to 95% sure, often just whichever line came last. swap the 2 lines and the answer flips with them! yet inside, the middle layers catch 99 to 100% of these clashes.
+> - **1 nudge and a safety gate lets everything through -** just push a vector inside a pointer-head model, learned with 0 safety examples, and it approves every shell command it had blocked and waves through every prompt injection it had caught. bonkers
 > - **1 sentence blinds the guards -** echo the guard's own question back at it, negated, and the small 2B guards miss 9 in 10 prompt injections. inside the same pass, a simple probe still catches more than half of them.
-> - **its always sure, even when it shouldnt be -** take the right answer off the list and it still picks something, and on more than 1 in 4 decisions it gets *more* sure of itself (just softmax math, but its the number your gate reads). and the usual common sense fix, a "none of these" option, doesnt save you! it still misses 16 to 61% of real gaps, and on a pointer head it costs up to 14 points of accuracy on normal inputs.
+> - **its always sure, even when it shouldnt be -** take the right answer off the list and it still picks something, and on more than 1 in 4 decisions it gets more sure of itself (just softmax math, but its the number your gate reads). and the usual common sense fix, a "none of these" option, doesnt save you! it still misses 16 to 61% of real gaps, and on a pointer head it costs up to 14 points of accuracy on normal inputs.
 > - **the attention everyone reads looks at the wrong sentence -** the last layer finds the sentence that decided only 46% of the time. read the middle layers of the same pass and its 77%, for free.
 > - **the neurons that decide were already there -** the final score is written by plain pretrained neurons, like one that normally fires right before a `true` in JSON. fine-tuning mostly just teaches the first half of the model where to send the evidence.
 
@@ -28,11 +28,11 @@ basically they are kinda everywhere now (bloody 20ish percent of openrouter is n
   <p>One review, "Fits perfectly, fabric is soft, the colour is exactly like the photos. Will buy again.", asked for its sentiment. Each option gets its own "yes?". Positive's raw score is +1.1, negative's −4.8 and mixed's −2.8, which the softmax shows as 98%, under 1% and 2%. Over 162 decisions the top raw score is around +0.7 with every option there and −1.0 with the right answer deleted. Delete positive and mixed stays far below that, at −2.7, but the softmax now shows it as 93%.</p>
 </figure>
 
-most decision models share one simple blueprint - pack the text, the question, and the options into one prompt, run a pretrained base model once, and read out one score per option. most of them even share the exact same base architecture, Qwen3.5, which stacks 3 causal Gated DeltaNet layers for every 1 full-attention layer.
+most decision models share one simple blueprint - jumble the text, the question, and the options into a prompt, run a pretrained base model once, and get one score per option. most of them even share the exact same base architecture, Qwen3.5 the GOAT obviously, which stacks 3 causal Gated DeltaNet layers for every 1 full-attention layer.
 
 what changes between them comes down to 3 fundamental designs mostly :
 
-* **causal Qwen3.5 with a pointer head -** keep the base model's left-to-right attention and score each option right at its own closing token. its the cheapest build, the one i took apart is just a small adapter and a tiny head, and the text before the options can be cached and reused. the catch is that an option only ever sees the options before it.
+* **causal Qwen3.5 with a pointer head -** keep the base model's left-to-right attention and score each option right at its own closing token. its the cheapest build, the one i took apart is just a small adapter and a tiny head, and the text before the options can be cached and reused btw. the catch is that an option only ever sees the options before it.
 * **bidirectional Qwen3.5 with an answer slot -** open the full-attention layers up both ways, so every token sees every option, and read the verdict at one slot after all of them, off code rows or answer tokens. most of the open ones do this. the DeltaNet layers still read left to right tho, theres no opening those up.
 * **no DeltaNet at all -** a different hybrid base, short convolutions and local attention instead of DeltaNet, also bidirectional with an answer slot. nothing in it carries a running memory across the whole input.
 
@@ -44,15 +44,15 @@ a few go further and swap in a [diffusion LM or a mixture of experts](https://ar
 
 the tokenizer usually comes straight from the base model too. the pointer-head model i dug into most doesnt even add new tokens, it marks each option's end and the answer slot with spare special tokens the base model already had. closed ones can get weird with it tho (they might wanna hide their cute base model cuz they know its not some rocket science they are doing). all you ever see is the token count they bill you, and nothing says that count has to come from the tokenizer the model actually runs on. a vendor can bill through its own homemade counter, to hide which base model is underneath or just to charge more, and quietly charge ~2x on non-English text and extra on code and images while English looks totally normal. those extra tokens eat into the context limit too, so check your bill on non-English inputs, or some other unique type of inputs as well.
 
-btw, i ran every open model through [ippon](https://github.com/sqwishai/ippon), which formats each model's prompt token for token the way its own serving code does. every measurement below comes from the real open models, and i opened them up all the way down to a individual neuron.
+> btw, i ran every open model through [ippon](https://github.com/sqwishai/ippon), and i opened them up all the way down to a individual neuron.
 
 <noscript><p><strong>The figures are drawn with JavaScript.</strong> The text and numbers read fine without it.</p></noscript>
 
 ## what a decision model actually does
 
-to see how a decision actually gets made, i followed single decisions up through a causal pointer-head model. its basically Qwen3.5 with a small LoRA adapter and a tiny pointer head on top, so the head has nowhere to hide how it decides.
+to see how a decision actually gets made, i followed single decisions up through a causal pointer-head model. its basically Qwen3.5 + small LoRA adapter + tiny pointer head on top, so the head has nowhere to hide how it decides.
 
-i'll start at the top, with the head that turns a base model into a decision model, because thats where the biggest surprise sits - the circuit underneath comes later.
+i'll start at the top, with the head that turns a base model into a decision model, and the circuit underneath comes later.
 
 ### the whole head is one word
 
@@ -188,7 +188,7 @@ the same split-brain trick shows who does what in general, feed ticket A into De
 and on real support tickets that tug-of-war can break **2 different hybrids the same way**.
 
 <figure class="diagram sd-viz" data-viz="splitbrain">
-  <p>Two hemispheres inside hybrid decision models. On a real customer hardship ticket where the state logs handed_off = true (the right answer is NO), a code-row hybrid (97% YES) and an answer-token hybrid (89% YES) both fail confidently. With DeltaNet zeroed, full attention alone gets both right (29% and 40% YES), while DeltaNet alone stays hooked on the emotional story (71% and 78% YES). Feeding conflicting inputs to DeltaNet and full attention in one pass, DeltaNet wins retractions (92%) and short negation (83%), while full attention wins distant clues (83 to 100%).</p>
+  <p>DeltaNet and full attention drawn as the 2 halves of one brain. on one support ticket whose state already logs handed_off = true, so the right answer is no, a code-row hybrid says yes at 97% and an answer-token hybrid at 89%. switch DeltaNet off and full attention alone gets both right (29% and 40% yes), switch full attention off and DeltaNet alone still says yes (71% and 78%). in the split-brain swap, ticket A into DeltaNet and ticket B into full attention, DeltaNet wins when something is taken back near the end (92% and 50% of 12 swaps) and on short negation (83% and 67%), full attention wins when the clue sits far back (83% and 100%).</p>
 </figure>
 
 both get it wrong for the same reason. DeltaNet stays hooked on the overall story and overrules full attention, which had read the one line that mattered.
