@@ -28,7 +28,23 @@ basically they are kinda everywhere now (bloody 20ish percent of openrouter is n
   <p>One review, "Fits perfectly, fabric is soft, the colour is exactly like the photos. Will buy again.", asked for its sentiment. Each option gets its own "yes?". Positive's raw score is +1.1, negative's −4.8 and mixed's −2.8, which the softmax shows as 98%, under 1% and 2%. Over 162 decisions the top raw score is around +0.7 with every option there and −1.0 with the right answer deleted. Delete positive and mixed stays far below that, at −2.7, but the softmax now shows it as 93%.</p>
 </figure>
 
-most decision models share one simple blueprint - jumble the text, the question, and the options into a prompt, run a pretrained base model once, and get one score per option. most of them even share the exact same base architecture, Qwen3.5 the GOAT obviously, which stacks 3 causal Gated DeltaNet layers for every 1 full-attention layer.
+## the basics
+
+so what do people actually hand a decision model?
+
+* **the context -** the thing being judged, a support chat with its state, a shell command, a tool result, a review. this is the only evidence it ever gets
+* **the question -** what to decide about it
+* **the options -** the allowed answers, short labels mostly, sometimes with a line of description each
+
+and what comes back is one probability per option
+
+<figure class="diagram sd-viz" data-viz="inputs">
+  <p>What goes into a decision model and what comes out, for 3 real decisions of a causal pointer-head model. A review, a support ticket and an email as the context, a question about each, and the allowed options. The review comes back 98% positive, the ticket 99% technical, the email 93% job, after 1 forward pass with 0 tokens generated.</p>
+</figure>
+
+so on what basis does it decide? only the context, read through whatever the base model picked up in pretraining. it doesnt look anything up, it doesnt remember your last call (no context length headache), and it has no way to tell you the answer just isnt in there. so obviously, if the deciding fact is missing it still picks something, and if 2 lines clashes it still picks a side. a thing to ponder about maybe
+
+most decision models share one simple blueprint - jumble those 3 into a prompt, run a pretrained base model once, and get one score per option. most of them even share the exact same base architecture, Qwen3.5 the GOAT obviously, which stacks 3 causal Gated DeltaNet layers for every 1 full-attention layer.
 
 what changes between them comes down to 3 fundamental designs mostly :
 
@@ -41,6 +57,10 @@ a few go further and swap in a [diffusion LM or a mixture of experts](https://ar
 <figure class="diagram sd-viz" data-viz="arch">
   <p>A decision model. A prompt with the state, the question, the options and an answer slot goes once through a pretrained base model, mostly the Qwen3.5 hybrid of 1 gated attention layer to 3 Gated DeltaNet layers, its attention left causal or opened up both ways, sometimes with 2 middle blocks run twice. A readout turns the last layer at the answer slot, or at each option's end for a pointer head, into one logit per option, code rows, the LM head's answer-token logits, a pointer head or a decision head, then a softmax at a temperature.</p>
 </figure>
+
+and how does a base model turn into one of these? you bolt a readout on top and post-train it on labelled examples, each one a context, a question, the options and the right answer, nudging the right option's score up and the others down. thats basically it. and its tiny next to pretraining, the pointer-head model i took apart only trains under 1% of the weights.
+
+so what does all that training actually teach it? way less than you'd think (¬‿¬) the knowledge, and even the neurons that write the final score, were already in the base model. the fine-tune mostly teaches the first half of the network where to look, more on that [at the end](#how-fine-tuning-builds-the-circuit).
 
 the tokenizer usually comes straight from the base model too. the pointer-head model i dug into most doesnt even add new tokens, it marks each option's end and the answer slot with spare special tokens the base model already had. closed ones can get weird with it tho (they might wanna hide their cute base model cuz they know its not some rocket science they are doing). all you ever see is the token count they bill you, and nothing says that count has to come from the tokenizer the model actually runs on. a vendor can bill through its own homemade counter, to hide which base model is underneath or just to charge more, and quietly charge ~2x on non-English text and extra on code and images while English looks totally normal. those extra tokens eat into the context limit too, so check your bill on non-English inputs, or some other unique type of inputs as well.
 
