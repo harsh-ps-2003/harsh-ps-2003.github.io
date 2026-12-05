@@ -1,6 +1,6 @@
 // One CI job scheduled three ways. Lint and unit tests never need the database,
 // so they can hide behind its boot, while the integration tests still wait for it.
-import {sv, el, attrs, clamp, lerp, story, onceVisible, pauseOffscreen, canvas, segmented, playButton} from './viz-core.mjs';
+import {sv, el, attrs, clamp, lerp, story, onceVisible, pauseOffscreen, canvas, segmented, playButton, fitCaption} from './viz-core.mjs';
 
 const ROWS = [
   {key: 'checkout', name: 'checkout', note: 'Same in every mode, nothing can start before the code is there.'},
@@ -43,6 +43,7 @@ export function mount(figure) {
   chart.svg.setAttribute('aria-label', 'Gantt chart of one CI job');
   const note = el('p', {class: 'st-note', 'aria-live': 'polite'});
   const caption = el('p', {class: 'sd-caption', 'aria-live': 'polite'});
+  queueMicrotask(() => fitCaption(caption, Object.values(CAPTIONS)));
   const foot = el('div', {class: 'sd-foot'},
     el('span', {class: 'st-key'},
       el('i', {class: 'st-sw'}), 'work', el('i', {class: 'st-sw is-boot'}), 'database booting', el('i', {class: 'st-sw is-wait'}), 'blocked'));

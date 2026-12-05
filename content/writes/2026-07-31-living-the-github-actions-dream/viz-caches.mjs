@@ -1,6 +1,6 @@
 // Docker has at least three caches, and only one of them travels. A dependency
 // change on three kinds of runner, with the post's Rust numbers.
-import {el, attrs, story, onceVisible, pauseOffscreen, segmented, playButton, ease} from './viz-core.mjs';
+import {el, attrs, story, onceVisible, pauseOffscreen, segmented, playButton, ease, fitCaption} from './viz-core.mjs';
 
 const CACHES = [
   {id: 'layer', name: 'layer cache', role: 'the chain of instructions, export backends save it'},
@@ -54,6 +54,7 @@ export function mount(figure) {
   figure.append(results);
 
   const caption = el('p', {class: 'sd-caption', 'aria-live': 'polite'});
+  queueMicrotask(() => fitCaption(caption, [...RUNNERS.map(r => r.caption), 'You bump 1 dependency in Cargo.toml.', 'Pick where the build runs and watch the rebuild.']));
   const foot = el('div', {class: 'sd-foot'}, el('span', {class: 'sd-note', text: 'numbers from a Rust build with BuildKit cache mounts'}));
   figure.append(caption, foot);
   const playBtn = playButton(foot, s, () => tour());

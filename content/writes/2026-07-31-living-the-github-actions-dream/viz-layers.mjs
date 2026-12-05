@@ -1,7 +1,7 @@
 // A Dockerfile as a chain of layers. Change something and a wave of
 // invalidation runs from that layer to the end, so the order decides
 // whether the slow install reruns on every edit.
-import {el, attrs, story, onceVisible, pauseOffscreen, segmented, playButton, reduced} from './viz-core.mjs';
+import {el, attrs, story, onceVisible, pauseOffscreen, segmented, playButton, reduced, fitCaption} from './viz-core.mjs';
 
 // cost is a rough relative weight, only used for bar lengths
 const ORDERS = {
@@ -46,6 +46,10 @@ export function mount(figure) {
   const fill = total.querySelector('.ly-fill');
   figure.append(total);
   const caption = el('p', {class: 'sd-caption', 'aria-live': 'polite'});
+  queueMicrotask(() => fitCaption(caption, ['Pick a change and watch which layers survive.', 'You edit 1 source file.', 'You add 1 dependency.',
+    'A new dependency changes the manifest, so the install reruns, <b>which is the only time it should</b>.',
+    ...['One edited file', 'A new dependency'].map(w => `${w} changes <code>COPY . .</code>, and everything after it rebuilds, <b>including the slow install, every single time</b>.`),
+    'Only the layers after <code>COPY . .</code> rebuild. <b>The install stays cached</b> until the lockfile changes.']));
   const foot = el('div', {class: 'sd-foot'},
     el('span', {class: 'ly-key'}, el('i', {class: 'ly-sw is-cached'}), 'cached', el('i', {class: 'ly-sw is-rebuilt'}), 'rebuilt'));
   figure.append(caption, foot);

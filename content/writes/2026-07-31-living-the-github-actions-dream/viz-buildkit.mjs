@@ -1,7 +1,7 @@
 // The legacy builder runs a multi-stage Dockerfile one step at a time, BuildKit
 // runs every node whose inputs are ready. Plus the dedupe trick, 3 builds that
 // need the same install get it computed once.
-import {el, sv, story, onceVisible, pauseOffscreen, segmented, playButton, canvas, ease} from './viz-core.mjs';
+import {el, sv, story, onceVisible, pauseOffscreen, segmented, playButton, canvas, ease, fitCaption} from './viz-core.mjs';
 
 // durations are relative units, only used for lengths
 const NODES = [
@@ -56,6 +56,7 @@ export function mount(figure) {
   const c = canvas(holder, draw);
   c.svg.setAttribute('aria-label', 'A multi-stage build drawn as a graph with a timeline under it');
   const caption = el('p', {class: 'sd-caption', 'aria-live': 'polite'});
+  queueMicrotask(() => fitCaption(caption, Object.values(CAPTIONS)));
   const foot = el('div', {class: 'sd-foot'}, el('span', {class: 'sd-note', text: 'step lengths are illustrative'}));
   figure.append(caption, foot);
   const playBtn = playButton(foot, s, () => tour());

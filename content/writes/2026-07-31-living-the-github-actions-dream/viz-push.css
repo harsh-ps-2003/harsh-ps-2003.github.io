@@ -22,7 +22,7 @@
 .sd-viz .ps-readout b { font-size: 17px; color: var(--sd-ok); }
 
 .sd-viz .ps-detail { margin: 12px 0 0; padding: 12px 14px; border: 1px solid var(--sd-line); border-radius: 12px; background: var(--sd-card); }
-.sd-viz .ps-detail[hidden] { display: block; visibility: hidden; }
+.sd-viz .ps-detail[hidden] { display: none; }
 .sd-viz .ps-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .sd-viz .ps-qchip { animation: ps-pop .4s var(--sd-ease) both; }
 @keyframes ps-pop { from { opacity: 0; transform: translateY(-6px); } }

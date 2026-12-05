@@ -1,7 +1,7 @@
 // cargo test against cargo nextest on 4 cores. cargo test runs test binaries one
 // after another and waits for each binary's slowest test, nextest runs every test
 // from every binary on whatever core is free.
-import {el, attrs, clamp, story, onceVisible, pauseOffscreen, segmented, playButton} from './viz-core.mjs';
+import {el, attrs, clamp, story, onceVisible, pauseOffscreen, segmented, playButton, fitCaption} from './viz-core.mjs';
 
 const CORES = 4;
 // seconds per test, binary A has the long pole
@@ -76,6 +76,11 @@ export function mount(figure) {
   figure.append(totals);
 
   const caption = el('p', {class: 'sd-caption', 'aria-live': 'polite'});
+  queueMicrotask(() => fitCaption(caption, ['Binary A waits for its 1 long test while 3 cores sit idle, and <b>B and C cannot start until it finishes</b>.',
+    'cargo test runs 1 binary at a time and waits for its slowest test before moving on.',
+    `Same tests, same cores, <b>about ${Math.round(100 * (1 - PLANS.nextest.end / PLANS.cargo.end))}% less wall time</b>, because the long test runs alongside everything else.`,
+    'Every other test fills the cores while the long one runs, so <b>the long test is the only thing you wait for</b>.',
+    'nextest lists every test from every binary and gives each its own process on whichever core is free.']));
   const foot = el('div', {class: 'sd-foot'}, el('span', {class: 'sd-note', text: 'illustrative, 3 test binaries on 4 cores'}));
   figure.append(caption, foot);
   const play = playButton(foot, tour, () => runTour());

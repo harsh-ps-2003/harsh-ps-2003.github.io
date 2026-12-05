@@ -163,3 +163,22 @@ export function onTheme(cb) {
   new MutationObserver(cb).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', cb);
 }
+
+// Reserve exactly the height of the tallest caption a figure can show at the current width, so the caption never
+// jumps between states and never leaves empty lines under a short one. Re-measured on resize and once fonts load.
+export function fitCaption(elm, variants) {
+  const measure = () => {
+    const w = elm.clientWidth; if (!w || !elm.parentNode) return;
+    const probe = elm.cloneNode(false);
+    probe.removeAttribute('aria-live');
+    Object.assign(probe.style, {position: 'absolute', visibility: 'hidden', left: '-9999px', top: '0', width: `${w}px`, minHeight: '0'});
+    elm.parentNode.append(probe);
+    let h = 0;
+    for (const v of variants) { probe.innerHTML = v; h = Math.max(h, probe.getBoundingClientRect().height); }
+    probe.remove();
+    elm.style.minHeight = `${Math.ceil(h)}px`;
+  };
+  new ResizeObserver(measure).observe(elm);
+  document.fonts?.ready.then(measure);
+  measure();
+}

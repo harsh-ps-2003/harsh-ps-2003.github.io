@@ -1,6 +1,6 @@
 // The life of 1 CI job after a push, as a timeline. Pick the runner and see how
 // much of the wall time is the work you actually asked for.
-import {el, attrs, clamp, story, onceVisible, pauseOffscreen, segmented, playButton} from './viz-core.mjs';
+import {el, attrs, clamp, story, onceVisible, pauseOffscreen, segmented, playButton, fitCaption} from './viz-core.mjs';
 
 // illustrative seconds per phase, only the proportions matter
 const PHASES = [
@@ -61,6 +61,7 @@ export function mount(figure) {
 
   const readout = el('p', {class: 'ps-readout'});
   const caption = el('p', {class: 'sd-caption', 'aria-live': 'polite'});
+  queueMicrotask(() => fitCaption(caption, Object.values(RUNNERS).map(r => r.caption)));
   const foot = el('div', {class: 'sd-foot'}, el('span', {class: 'sd-note', text: 'illustrative timings, only the proportions matter'}));
   figure.append(readout, caption, foot);
   const play = playButton(foot, tour, () => runTour());
@@ -122,7 +123,7 @@ export function mount(figure) {
         await sweep(go);
         await go.wait(2200);
       }
-      mode = 'hosted'; seg.set('hosted'); progress = total(RUNNERS.hosted); detail = true; render();
+      mode = 'hosted'; seg.set('hosted'); progress = total(RUNNERS.hosted); render();
     });
   }
 
