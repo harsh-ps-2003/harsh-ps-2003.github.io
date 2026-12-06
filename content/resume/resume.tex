@@ -144,14 +144,20 @@
 
 \jobheader{Sqwish AI{\normalfont, Cambridge, England}}{September 2026 -- Present}
 \jobrole{Founding Member of Technical Staff}
-Building low-latency contextual bandit inference for \href{https://routeworks.github.io/}{Sqwish Router}, enabling sub-50ms routing decisions for AI agents.
+\begin{itemize}
+    \item[--] Led the on-device inference effort as author of \href{https://github.com/sqwishai/ippon}{\textbf{ippon}}, serving \textbf{multimodal decision models} up to \textbf{24x} faster than llama.cpp and \textbf{41x} faster than reference implementations, with up to \textbf{68\%} less memory than Ollama and fp32-faithful outputs.
+    \item[--] Wrote fused \textbf{Metal} kernels (GEMM+GLU, RMSNorm+residual, \textbf{Gated DeltaNet}), chip-aware \textbf{MXFP8}/\textbf{NVFP4} GEMMs and prefix reuse -- \textbf{4x} lower repeat-context latency, up to \textbf{19x} faster than llama.cpp on long agent chats.
+    \item[--] Cut decision API burst \textbf{p95 latency 4.5x} (397 to 88 ms) and peak memory growth \textbf{11x} by tokenizing shared context once, with GPU batches sized from each engine's packed capacity.
+    \item[--] Hardened the \textbf{GPU serving fleet} -- forward-pass health checks with draining restarts, a pool keeper that holds capacity through mass host loss and rents only \textbf{CUDA 13} hosts, and GPU spend alarms.
+    \item[--] Owned the Python and TypeScript SDKs and their failure contract with the server -- end-to-end \textbf{deadlines}, \textbf{retry budgets}, cancellation of abandoned inference work without unsafe retries, and \textbf{idempotency keys} released after timeouts.
+    \item[--] Identified and closed an unauthenticated \textbf{amplification attack} on the public APIs.
+\end{itemize}
 
 \jobgap
 \jobheader{Cloud Native Computing Foundation (CNCF)}{March 2025 -- May 2025}
 \jobrole{Linux Foundation Mentee $|$ Member of Istio's Networking Working Group}
 \begin{itemize}
-    \item[--] \href{https://docs.google.com/document/d/19vMr22inhLAPjWcVJkZWiG_GY6ZG3PLxG9QqAmIlnIc/edit?tab=t.0\#heading=h.5d4q82tdn6qhq}{Designed} and \href{https://github.com/istio/ztunnel/pull/1507}{implemented} \textbf{mTLS}-secured metrics access in Istio Ambient's Rust-based ztunnel, introducing a self-proxy inbound listener that leveraged workload identities and \textbf{HBONE} tunneling to secure observability traffic.
-    \item[--] Integrated the feature with ztunnel's existing certificate management and inbound proxy infrastructure, and added \mbox{end-to-end} tests validating authenticated metrics scraping and mTLS telemetry.
+    \item[--] \href{https://docs.google.com/document/d/19vMr22inhLAPjWcVJkZWiG_GY6ZG3PLxG9QqAmIlnIc/edit?tab=t.0\#heading=h.5d4q82tdn6qhq}{Designed} and \href{https://github.com/istio/ztunnel/pull/1507}{implemented} \textbf{mTLS}-secured metrics in Istio Ambient's \textbf{Rust} ztunnel through a self-proxy inbound listener using workload identities and \textbf{HBONE} tunnelling, wired into its certificate management, with end-to-end tests.
 \end{itemize}
 
 \jobgap
@@ -164,11 +170,12 @@ Building low-latency contextual bandit inference for \href{https://routeworks.gi
 \jobrole{Open Source Contributor}
 \begin{itemize}
     \item[--] Added GitLab trusted publisher support with \textbf{secure OIDC token discovery} for passwordless PyPI auth - \href{https://github.com/astral-sh/uv/pull/15583}{PR}
-    \item[--] Improved packaging UX with compressed package size reporting - \href{https://github.com/astral-sh/uv/pull/15531}{PR}, authoritative local-over-global pin resolution - \href{https://github.com/astral-sh/uv/pull/15473}{PR}, and a context-aware warning for conflicting VIRTUALENV setups - \href{https://github.com/astral-sh/uv/pull/15467}{PR}
+    \item[--] Shipped \textbf{\texttt{uv tree --show-sizes}}, surfacing every dependency's compressed wheel size straight from the lockfile so teams can see what bloats their builds and images - \href{https://github.com/astral-sh/uv/pull/15531}{PR}
+    \item[--] Fixed Python version resolution so a project's own pin overrides the user's global default, unblocking projects that need a newer Python than the machine's default - \href{https://github.com/astral-sh/uv/pull/15473}{PR}
 \end{itemize}
 
 \jobgap
-\jobheader{Jenkins}{May 2023 -- Present}
+\jobheader{Jenkins}{May 2023 -- April 2026}
 \jobrole{Open Source Maintainer $|$ Google Summer of Code}
 \begin{itemize}
     \item[--] Nurtured Google Summer of Code contributors and worked with them to make Jenkins more AI native
@@ -180,12 +187,19 @@ Building low-latency contextual bandit inference for \href{https://routeworks.gi
 %----------------------------------------------------------------------------------------
 
 \section{Research Publications}
-\jobheader{Matching the wavefield is not matching the CPML solver}{\textit{\href{https://ai4sciencecommunity.github.io/neurips26.html}{NeurIPS 2026 AI for Science Workshop}}}
+\jobheader{Stopping Hidden Regularization Bias in Full-Waveform Inversion}{\textit{In submission, IEEE TGRS}}
+\textit{\href{https://home.iitk.ac.in/~dghosal/Home.html}{Prof. Dibakar Ghosal} and \href{https://www.cse.iitk.ac.in/users/subhajit/}{Subhajit Roy}}
+\begin{itemize}
+    \item[--] Showed that standard regularizers in seismic imaging, including a learned neural denoiser, silently distort deep subsurface velocity by up to \textbf{$\sim$10\%} while the fit to the recorded data stays flat or even improves, so the usual quality check misses it.
+    \item[--] Fixed it with a few-line rule at no extra cost that beats even perfect hand-tuning in \textbf{92\%} of cases, cuts deep reflector error \textbf{14x} (110 to 8 m) and needs \textbf{4.3--6.6x} less compute (\textbf{42x} less than noisy tuning sweeps).
+\end{itemize}
+
+\jobgap
+\jobheader{Accurate Wave Surrogates Can Still Break Full-Waveform Inversion}{\textit{\href{https://ai4sciencecommunity.github.io/neurips26.html}{NeurIPS 2026 AI for Science Workshop}}}
 \textit{\href{https://home.iitk.ac.in/~dghosal/Home.html}{Prof. Dibakar Ghosal} and \href{https://www.cse.iitk.ac.in/users/subhajit/}{Subhajit Roy}} $|$ \href{https://harsh-ps-2003.github.io/writes/2026-01-02-the-chronicles-of-training-fbpinns/}{blog} $|$ \href{https://harsh-ps-2003.github.io/about/neurIPS_ai4science.pdf}{paper}
 \begin{itemize}
-    \item[--] Improved full-waveform inversion by showing that pressure-only \textbf{FNO}, \textbf{DeepONet}, and \textbf{SIREN} models can match the receivers and still miss the \textbf{CPML} solver. The \textbf{FNO} takes \textbf{11 harmful inversion steps out of 100} at \textbf{0.10\%} receiver error, so a close match at the receivers does not mean the subsurface model got better.
-    \item[--] Used multiscale \href{https://arxiv.org/pdf/2107.07871}{\textbf{FBPINNs}} for successful forward modeling and inversion in complex \textbf{2D acoustic} geological settings.
-    \item[--] Executed forward and inverse inversion end to end on dual V100s, reaching \textbf{15x} faster runs and \textbf{56\% less memory per GPU} at 75 subdomains, so it can grow past \textbf{1000 subdomains}.
+    \item[--] Showed that neural surrogates of a wave simulator (\textbf{FNO}, \textbf{DeepONet}, \textbf{SIREN}) can match its outputs to \textbf{0.1\%} yet break the inversion they should speed up, because they miss its hidden state.
+    \item[--] Ran forward modelling and inversion with multiscale \href{https://arxiv.org/pdf/2107.07871}{\textbf{FBPINNs}} on dual V100s, reaching \textbf{15x} faster runs and \textbf{56\% less memory per GPU} at 75 subdomains, so it can grow past \textbf{1000 subdomains}.
 \end{itemize}
 
 \jobgap
@@ -193,8 +207,7 @@ Building low-latency contextual bandit inference for \href{https://routeworks.gi
 \textit{\href{https://www.cse.iitk.ac.in/users/swarnendu/}{Prof. Swarnendu Biswas}}
 \begin{itemize}
     \item[--] Optimized multi-GPU hash tables so the working set no longer has to fit in GPU memory, and at \textbf{9.1x} oversubscription they still match in-memory speed, \textbf{365M ops/s} per GPU against a \textbf{355M} ceiling.
-    \item[--] Developed a \textbf{3-phase radix-routing scheduler} so each key stays on its owning GPU and pages stop thrashing across devices.
-    \item[--] Achieved \textbf{76x} less inter-GPU traffic (\textbf{24.4 GB to 320 MB}) and \textbf{7.3x} throughput (\textbf{24.68M to 180.86M ops/s}), so the time goes to the lookup instead of the bus.
+    \item[--] Developed a \textbf{3-phase radix-routing scheduler} that keeps each key on its owning GPU, cutting inter-GPU traffic \textbf{76x} (\textbf{24.4 GB to 320 MB}) and raising throughput \textbf{7.3x} (\textbf{24.68M to 180.86M ops/s}).
 \end{itemize}
 
 % \textbf{Undergraduate Project :} \hfill  \\
