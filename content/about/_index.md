@@ -2,6 +2,8 @@
 title = "about"
 template = "single_section.html"
 in_search_index = false
+# hidden: no page, no sitemap entry. the thesis pdf here stays served because the resume links to it
+render = false
 +++
 
 ## Some random tidbits about me

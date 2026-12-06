@@ -9,7 +9,8 @@ build_search_index = true
 minify_html = false
 generate_feeds = true
 feed_filenames = ["atom.xml", "rss.xml"]
-ignored_content = ["**/.DS_Store", "**/resume.tex", "**/resume.pdf"]
+# the about section is hidden (render = false), so its photo is not published either
+ignored_content = ["**/.DS_Store", "**/resume.tex", "**/resume.pdf", "**/about/IITK_convocation.jpeg"]
 
 [markdown]
 smart_punctuation = true
