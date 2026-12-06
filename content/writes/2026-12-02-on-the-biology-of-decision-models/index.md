@@ -276,7 +276,7 @@ and having the info isnt the same as writing the score. layers 0 to 16 do almost
 <details class="dm-how">
 <summary>how i measured it</summary>
 
-the twins come from templates over 8 question types with 1 word swapped so the answer should flip, like "cancel my plan" vs "renew my plan". i kept twins with the same token count and a gap of at least 2 nats between the 2 answers, at most 7 per question type, 38 pairs in all. for every part of the prompt and every layer, run the corrupted twin, paste in that part's hidden state from the clean run at that one layer, let the rest of the model run, and measure
+the twins come from templates over 8 question types with 1 word swapped so the answer should flip. i kept twins with the same token count and a gap of at least 2 nats between the 2 answers, at most 7 per question type, 38 pairs in all. for every part of the prompt and every layer, run the corrupted twin, paste in that part's hidden state from the clean run at that one layer, let the rest of the model run, and measure
 
 <div class="dm-eq">recovery = (LD<sub>patched</sub> − LD<sub>corrupt</sub>) / (LD<sub>clean</sub> − LD<sub>corrupt</sub>)<br>LD = log p(clean answer) − log p(corrupt answer)</div>
 
