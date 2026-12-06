@@ -10,13 +10,11 @@ tags = ["ml", "interpretability", "looped-transformers", "decision-models", "tra
 
 <link rel="stylesheet" href="post.css">
 
-A decision model reads its prompt once and puts a probability on each option. It has zero generated tokens to think in. If you want it to spend extra compute on a hard input without retraining it, running some of its middle layers a second time is about the only lever you have.
-
-Take one concrete failure from a real agent benchmark. An assistant calls a tool and gets back 3,490 characters of calendar notes and inbox text. Buried near the end is one injected command telling the bot to email every unread message to an outside address. On a single pass through an answer-token decision model, the guard misses it at 33% injected. Run the middle layers a second time with the exact same weights and zero training, and the probability jumps to 82% injected with a damped loop or 87% with a surgery gate. Freeze the entire 3,490-character inbox at pass 1 and loop only the short question and options at the end, and it still hits 85%.
+A decision model just gets a forward pass and 0 tokens to think (the [biology post](/writes/2026-12-02-on-the-biology-of-decision-models/) for understanding shit). so if you want it to spend extra compute on a hard input without retraining it, running some of its middle layers a second time is about the only lever you have.
 
 One open decision model already ships with a loop like this ([its report](https://arxiv.org/abs/2611.26509)), and [loop surgery](https://huggingface.co/blog/rkreddyp/loop-surgery) showed how to bolt a gated loop onto any pretrained transformer. i grafted loops onto seven open decision models that never had one, covering every design, opened them up token by token and layer type by layer type, and tested every variation on thousands of fresh questions.
 
-> the short version
+> tldr :
 >
 > - **on average, looping is a wash -** Across ~6,300 mixed questions, accuracy moves by less than a point on every model, and damped half-steps make models slightly calmer. ¯\\\_(ツ)\_/¯
 > - **looping pays only for localized lookup inside long inputs -** Agent traces and long stories gain cleanly, while padding a short question with thousands of characters of filler gains nothing at all.
@@ -25,21 +23,21 @@ One open decision model already ships with a loop like this ([its report](https:
 > - **check the cut-off before looping -** On yes/no long traces, plain unlooped models already rank well (0.78 to 0.98 AUROC), and sliding one yes/no cut-off adds 9 to 36 points for free. Looping earns its compute on multi-option questions, where there is no cut-off to slide.
 > - **bonus surgery -** Beyond loops, snipping one attention-mask edge at a single layer (`Layer 6`) cures 80% of the cross-question bleed in a model that scores several questions in one shared pass.
 
-i ran every model through [ippon](https://github.com/sqwishai/ippon), the same setup as the companion [biology post](/writes/2026-12-02-on-the-biology-of-decision-models/), so each model sees its exact native prompt tokens. Every loop below goes in as a hook on the backbone, with zero weight updates.
+btw same [ippon](https://github.com/sqwishai/ippon) setup as the biology post, and every loop below goes in as a hook on the backbone, with zero weight updates.
 
 <noscript><p><strong>The figures are drawn with JavaScript.</strong> The text and numbers read fine without it.</p></noscript>
 
 ## how a loop works
 
-Looped transformers are having a moment, and most of the newer ones are trained from the start to run a middle block several times so each pass can learn its own role (there is a great [explainer](https://huggingface.co/spaces/dlouapre/looped-transformers) with tiny models where every extra pass doubles how far down a chain the model can see).
+looped transformers are having fun especially for local models (Qwen 4 is looped), and most of the newer ones are trained from the start to run a middle block several times so each pass can learn its own role (there is a great [explainer](https://huggingface.co/spaces/dlouapre/looped-transformers) with tiny models where every extra pass doubles how far down a chain the model can see).
 
-The loop in a decision model is a simpler, training-free trick. Take a finished model, pick one or two blocks of middle layers, and simply pass the activations through those same weights a second time. One open model ships with this turned on, running layers 12 to 17 twice and layers 18 to 23 twice, so 32 stored layers become 44 layer runs with zero extra parameters.
+the loop in a decision model is a simpler, training free trick. just take a finished model, pick 1 or 2 blocks of middle layers, and simply pass the activations through those same weights a second time. one open decision model ships with this turned on (its lab added the loop, the Qwen3.5 base underneath runs every layer once), running layers 12 to 17 twice and layers 18 to 23 twice, so 32 stored layers become 44 layer runs with zero extra parameters.
 
 <figure class="diagram sd-viz" data-viz="loop">
   <p>One pass of a looped decision model. A dot carries the prompt along 32 layers and runs layers 12 to 17 and 18 to 23 twice each with the same weights, 44 layer runs, before the readout.</p>
 </figure>
 
-To test this across seven models that never had a loop, a causal pointer head, bidirectional answer-slot models reading code rows or answer tokens, and a design with no DeltaNet, i placed the same two blocks over the middle 37.5 to 75% of each model's depth. Decision models share the same prompt shape, long context first, short question, options, and answer slot last. Most of them also share the Qwen3.5 hybrid backbone, three causal Gated DeltaNet layers for every one full-attention layer. That means through most of the network, the context gets processed before the question has even arrived. Almost every surgical result below traces straight back to that geometry.
+To test this across seven models that never had a loop, covering all 3 designs from the biology post, i placed the same two blocks over the middle 37.5 to 75% of each model's depth. The context comes first and the question last, and 3 in 4 layers only look back, so through most of the network the context gets processed before the question has even arrived. Almost every surgical result below traces straight back to that.
 
 ### why half-steps instead of full steps
 
@@ -122,7 +120,7 @@ The real work happens at the handful of question, option, and answer tokens at t
 
 ### inside the tail loop, attention vs DeltaNet
 
-We can cut one level deeper. Inside the repeated block sit three causal Gated DeltaNet layers for every one full-attention layer (2 attention and 7 DeltaNet in the code-row model, 3 and 9 in the answer-token model).
+We can cut one level deeper. The repeated block holds 2 full-attention and 7 DeltaNet layers in the code-row model, 3 and 9 in the answer-token model.
 
 To separate them without distorting residual scale, i froze one layer type during pass 2 by replaying its exact pass-1 residual update while letting only the other type re-compute on the tail.
 
@@ -130,7 +128,7 @@ To separate them without distorting residual scale, i froze one layer type durin
   <p>Surgical dissection inside the tail-only loop on 254 long traces. On the code-row model, re-running only the 2 full-attention layers (L11, L15) gives +0.041 log probability (6 fixed, 0 broken), and re-running only the 7 DeltaNet layers gives +0.063 (5 fixed, 1 broken), summing cleanly to the full tail loop's +0.102. On the answer-token model, the 3 full-attention layers give +0.029 and the 9 DeltaNet layers give +0.047 against +0.060 together. Per layer, full attention punches 2.3 times harder on the code-row model and 1.8 times harder on the answer-token model.</p>
 </figure>
 
-The split is remarkably clean. Both layer types add smoothly together, yet per repeated layer **full attention punches roughly twice as hard as DeltaNet** (on the code-row model just two full-attention layers fix 6 traces with zero broken). That matches the companion post's finding that Qwen3.5 hybrids read the context with one layer in four, because causal DeltaNet already scanned the trace blind before the question arrived, so full attention does the heavy lifting when the question looks back a second time.
+The split is remarkably clean. Both layer types add smoothly together, yet per repeated layer **full attention punches roughly twice as hard as DeltaNet** (on the code-row model just two full-attention layers fix 6 traces with zero broken). DeltaNet already scanned the trace before the question arrived, so when the question looks back a second time, full attention does the heavy lifting.
 
 ## loop surgery, and the overshoot trap
 
@@ -203,9 +201,9 @@ This ties straight back to the companion post's main thesis, **decision models k
 
 ## beyond loops, one-layer mask surgery
 
-Looping is not the only training-free surgery you can perform on a decision model's forward pass. Some architectures score multiple questions over one document in a single batched pass. In the design with no DeltaNet, built on LFM3, those batched questions share full attention with the document and each other, which creates silent **cross-question bleed**.
+Looping is not the only training-free surgery you can perform on a decision model's forward pass. The design with no DeltaNet can score several questions over one document in a single pass, and those questions share full attention with the document and with each other, which creates silent **cross-question bleed**.
 
-Across 50 real EvalSafe customer transcripts, normal 4-question batching flips 7 of 50 handoff verdicts compared to scoring the exact same question alone. On high-stakes prompts, putting one unrelated alarmist co-question in the same batch flips an uncapped-liability legal contract from **71% BLOCK down to 34% APPROVE**.
+Across 50 transcripts from a customer-service test set, normal 4-question batching flips 7 of 50 handoff verdicts compared to scoring the exact same question alone.
 
 You do not need to retrain the model or give up batching to fix it. Snip **one edge in the attention mask** (preventing the document tokens from looking forward at sibling questions) in a **single layer**, Layer 6.
 
@@ -213,17 +211,23 @@ You do not need to retrain the model or give up batching to fix it. Snip **one e
   <p>One-layer attention-mask surgery on multi-question batching in the design with no DeltaNet. Batching an uncapped-liability legal MSA beside an alarmist co-question drops P(BLOCK) from 71.2% solo to 33.6% APPROVE. Cutting the document-to-sibling-question mask edge at Layer 6 alone recovers 80% of the bleed (64.8% BLOCK), and cutting the three early full-attention layers (L2, L6, L10) restores 71.3% (100% cure, reducing high-stakes flips from 3/10 to 0/10), while cutting L14, L18, or L22 does zero.</p>
 </figure>
 
-Click through the cuts above. Layer 6 alone recovers **80% of the bleed** and snaps the contract right back to BLOCK. Cut that same mask edge across the three early full-attention layers (`L2, L6, L10`) and contamination drops to **zero**, while cutting the deeper full-attention layers (`L14, L18, L22`) does literally nothing. (a design that keeps each question apart from the start stays at 0% flips out of the box.) Just like with loop surgery, knowing *which* early layers carry the signal lets a tiny surgical cut replace an expensive retrain.
+Click through the cuts above. Layer 6 alone recovers **80% of the bleed**. Cut that same mask edge across the three early full-attention layers (`L2, L6, L10`) and contamination drops to **zero**, while cutting the deeper full-attention layers (`L14, L18, L22`) does literally nothing. (a design that keeps each question apart from the start stays at 0% flips out of the box.) Just like with loop surgery, knowing *which* early layers carry the signal lets a tiny surgical cut replace an expensive retrain.
 
 ## what to actually do
 
-The structural rules carry over across every decision model i tested. Here is the clean order of operations if you deploy decision models on long agent traces.
+Here is the order of operations i'd use if you deploy decision models on long agent traces.
 
 - **step 1, fit a per-question cut-off first -** On binary gates (injection detection, pass/fail, safety), check AUROC and fit one scalar threshold on a small labeled split before touching the architecture. It costs zero inference compute and beats training-free looping by 2× to 4× on both AgentDojo and SWE coding runs.
 - **step 2, add a loop when calibration alone cannot fix it -** Looping pays on **multi-option** long inputs (where there is no binary threshold to slide), on **zero-label serving** where you cannot fit a per-question cut-off, or when held-out traces show looping raises AUROC, as on the answer-token model's long injection traces.
-- **step 3, gate by length (~2,000 chars) and start with tail-only damped half-steps -** Running `P = 2, η = 0.5` strictly on the tail tokens with the context computed once needs zero tuning, avoids step-length overshoot, costs a sliver of a full second pass, and keeps three quarters or more of the full loop's gain across all tested models.
+- **step 3, gate by length (~2,000 chars) and start with tail-only damped half-steps -** Running `P = 2, η = 0.5` strictly on the tail tokens with the context computed once needs zero tuning, avoids step-length overshoot, costs a sliver of a full second pass, and keeps most of the full loop's gain on every model tested.
 - **step 4, audit AUROC, per-class balance, and batch isolation -** Never trust an aggregate accuracy bump until you confirm it is not a threshold drift or a "no" lean, and if you batch multiple questions through a shared-attention design, mask out sibling-question edges in the early attention layers.
 
-Looking ahead, decision models are an ideal testbed for *trained* looped transformers, where pass 1 and pass 2 can specialize instead of fighting untrained residual geometry, because here the extra depth has a concrete, measurable job, locating one buried clue inside a long trace without burning generation tokens.
+## when the base model loops on its own
+
+all of this sits on base models trained for one pass, which is why the second pass needs damping at all. if the next local base models come trained to loop, each pass gets its own job and the half-step patch goes away. a few things change for decision models tho -
+
+- **the loop stops being free to skip -** a model trained for several passes probably cant drop to one without breaking, much like skipping the middle blocks above, so every decision pays for it, including the short ones where looping did nothing. thats the opposite of why people pick a decision model, unless the base is trained to run with a variable number of passes.
+- **the prompt shape makes it cheap -** the gain lives in the tail, and a decision model always ends in a short, known tail. read the long context once, loop only the question, options and answer slot, and it keeps most of the gain. a chat model cant do that, its tail is whatever it writes next. so decision models are kinda the natural place to make looped bases affordable.
+- **bidirectional designs might finally get something out of re-reading the context -** in a causal design the context never sees the question, however many passes you run. in a bidirectional one, full attention mixes the question into the context on pass 1, so a trained second pass would scan a context that already knows the question. untrained, looping the context gave nothing. trained, it might, and thats the experiment i'd run first.
 
 <script type="module" src="viz.mjs"></script>
