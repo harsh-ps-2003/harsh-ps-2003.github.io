@@ -8,7 +8,7 @@ import {el, canvas, segmented} from './viz-core.mjs';
 import {sketch} from './sketch.mjs';
 import {GRAPH as G, CIRCUITX as X} from './dm-data.mjs';
 
-const ROUTERS = [['L17N5096', 'router'], ['L18D3', 'router'], ['L19N4254', 'router']];
+const ROUTERS = [['L17N5096', 'MLP'], ['L18D3', 'ΔNet'], ['L19N4254', 'MLP']];
 const PICK = [['L23N2527', '“true”'], ['L24N179', '“yes”'], ['L27N4665', '− “no”'], ['L26N6482', '− “not”']];
 const LOSER = [['L31N763', '“exclude”'], ['L25N143', '“incorrect”'], ['L31N356', '“failure”'], ['L22N2914', '− “yes”']];
 const TOP = new Set(X.top20_drawn);
@@ -17,9 +17,9 @@ const pretty = n => n.replace(/^(L\d+)([NAD])/, '$1 $2');
 const pc0 = x => `${Math.round(x * 100)}%`;
 const MODES = {
   none: {k: 1, flips: 0, note: 'every part in place'},
-  hub: {k: X.ablate.hub.kept, flips: X.ablate.hub.flips, note: 'just one DeltaNet head, and about a fifth of the lead is gone'},
-  top20: {k: X.ablate.top20.kept, flips: X.ablate.top20.flips, note: `20 neurons out of ~300,000, and more than half the lead is gone. ${DRAWN_TOP} of them are drawn here, the other ${20 - DRAWN_TOP} sit outside the drawing`},
-  rand20: {k: X.ablate.rand20.kept, flips: X.ablate.rand20.flips, note: '20 random neurons from the same layers, the control. nothing happens'},
+  hub: {k: X.ablate.hub.kept, flips: X.ablate.hub.flips, note: 'one DeltaNet head at layer 22 (out of 768) that drives the writer neurons above it. turning it off removes ~22% of the lead, vs 1% for a random head'},
+  top20: {k: X.ablate.top20.kept, flips: X.ablate.top20.flips, note: `the 20 highest-scoring MLP neurons across layers 17 to 31 (6 in the last layer), out of ~300,000. ${DRAWN_TOP} are drawn here, the other ${20 - DRAWN_TOP} sit outside the drawing`},
+  rand20: {k: X.ablate.rand20.kept, flips: X.ablate.rand20.flips, note: 'sanity-check control, 20 random neurons from the same late layers (0.007% of the model). as expected nothing changes, showing how concentrated the top 20 are'},
 };
 let off = 'none';
 
@@ -35,8 +35,8 @@ export function mount(figure) {
   const stage = el('div', {class: 'dc-stage'});
   figure.append(stage);
   const view = canvas(stage, (svg, w) => draw(svg, w));
-  view.svg.setAttribute('aria-label', 'The pointer-head model’s decision circuit on one option’s closing token, drawn as a residual stream. Layers 0 to 16 carry the text into the token, 3 routers at layers 17 to 19 feed a hub DeltaNet head at layer 22, then neurons write “true” and “yes” on the pick and “exclude”, “incorrect” and “failure” on a losing option, and a readout vector that reads as “yes” turns the token into a score.');
-  const seg = segmented(bar, [['none', 'nothing pulled'], ['hub', 'pull the hub'], ['top20', 'pull the top 20 neurons'], ['rand20', 'pull 20 random']],
+  view.svg.setAttribute('aria-label', 'The pointer-head model’s decision circuit on one option’s closing token, drawn as a residual stream. Layers 0 to 16 carry the text into the token, units at layers 17 to 19 feed DeltaNet head L22 D26, then neurons write “true” and “yes” on the pick and “exclude”, “incorrect” and “failure” on a losing option, and a readout vector that reads as “yes” turns the token into a score.');
+  const seg = segmented(bar, [['none', 'nothing pulled'], ['hub', 'pull L22 D26'], ['top20', 'pull the top 20 neurons'], ['rand20', 'pull 20 random']],
     off, v => { off = v; seg.set(v); view.redraw(); meter(); }, 'Pull parts out');
   function meter() {
     const m = MODES[off];
@@ -124,12 +124,12 @@ function draw(svg, W) {
   const tp = place(80, {head: 'on the pick', color: cool, body: 'these fire. they write “true” and “yes” and push “no” and “not” down. the “true” and “yes” ones were already in the base model.'});
   row(tp, PICK.map(([id, wd]) => [wd, pretty(id), gone(id)]), 'pick');
 
-  // the hub
-  const th = place(80, {head: 'the hub', body: `one DeltaNet head at layer 22. it writes ${pc0(G.direct.L22D26)} of the lead itself and drives the neurons above it. it never reads the text, only this token.`});
-  row(th, [[gone('L22D26') ? 'pulled' : 'hub', 'L22 D26 · ΔNet head', gone('L22D26')]], 'plain');
+  // DeltaNet head L22 D26
+  const th = place(80, {head: 'DeltaNet head L22 D26', body: `one DeltaNet head at layer 22 (out of 768). the layers 17 to 19 units feed into it, and it drives the writer neurons above it. it never reads the text, only this token.`});
+  row(th, [[gone('L22D26') ? 'pulled' : 'ΔNet head 26', 'layer 22 · L22 D26', gone('L22D26')]], 'plain');
 
-  // the routers
-  const tr = place(80, {head: '3 routers, layers 17 to 19', body: 'they move the evidence into place for the hub. pulling one costs 3 to 5 times what it writes itself.'});
+  // layers 17 to 19
+  const tr = place(80, {head: 'layers 17 to 19', body: 'early units right after the commit that feed into L22 D26. pulling one costs 3 to 5 times what it writes itself.'});
   row(tr, ROUTERS.map(([id, lab]) => [lab, pretty(id), gone(id)]), 'plain');
 
   // the token at the bottom

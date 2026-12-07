@@ -13,7 +13,7 @@ const ROWS = [
   {key: 'true_on_winner', name: '“true” on the pick', sub: 'L23 N2527 highest on the pick', lo: 0, hi: 1},
   {key: 'yes_on_winner', name: '“yes” on the pick', sub: 'L24 N179 highest on the pick', lo: 0, hi: 1},
   {key: 'exclude_lowest_on_winner', name: '“exclude” off the pick', sub: 'L31 N763 lowest on the pick', lo: 0, hi: 1},
-  {key: 'hub_share', name: 'hub L22 D26', sub: 'median share of the margin', lo: 0, hi: .12},
+  {key: 'hub_share', name: 'ΔNet head L22 D26', sub: 'median share of the margin', lo: 0, hi: .12},
   {key: 'swap17', name: 'swap at layer 17', sub: 'answer follows it, 80 decisions', lo: 0, hi: 1},
 ];
 
