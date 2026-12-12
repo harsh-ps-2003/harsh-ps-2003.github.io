@@ -78,7 +78,7 @@
 %CV Sections inspired by:
 %http://stefano.italians.nl/archives/26
 \titleformat{\section}{\Large\scshape\raggedright}{}{0em}{}[\titlerule]
-\titlespacing{\section}{0pt}{8pt}{4pt}
+\titlespacing{\section}{0pt}{6pt}{3pt}
 
 \setlist[itemize]{
     nosep,
@@ -95,7 +95,7 @@
 \newcommand{\jobrole}[1]{%
     \textit{#1}\par
 }
-\newcommand{\jobgap}{\par\addvspace{8pt}}
+\newcommand{\jobgap}{\par\addvspace{6pt}}
 
 %for publications
 % \usepackage[style=authoryear,sorting=ynt, maxbibnames=2]{biblatex}
@@ -145,11 +145,11 @@
 \jobheader{Sqwish AI{\normalfont, Cambridge, England}}{September 2026 -- Present}
 \jobrole{Founding Member of Technical Staff}
 \begin{itemize}
-    \item[--] Led the on-device inference effort as author of \href{https://github.com/sqwishai/ippon}{\textbf{ippon}}, serving \textbf{multimodal decision models} up to \textbf{24x} faster than llama.cpp and \textbf{41x} faster than reference implementations, with up to \textbf{68\%} less memory than Ollama and fp32-faithful outputs.
+    \item[--] Led on-device inference as author of \href{https://github.com/sqwishai/ippon}{\textbf{ippon}}, serving \textbf{multimodal decision models} up to \textbf{24x} faster than llama.cpp and \textbf{41x} faster than reference implementations, with up to \textbf{68\%} less memory than Ollama and fp32-faithful outputs.
     \item[--] Wrote fused \textbf{Metal} kernels (GEMM+GLU, RMSNorm+residual, \textbf{Gated DeltaNet}), chip-aware \textbf{MXFP8}/\textbf{NVFP4} GEMMs and prefix reuse -- \textbf{4x} lower repeat-context latency, up to \textbf{19x} faster than llama.cpp on long agent chats.
-    \item[--] Cut decision API burst \textbf{p95 latency 4.5x} (397 to 88 ms) and peak memory growth \textbf{11x} by tokenizing shared context once, with GPU batches sized from each engine's packed capacity.
-    \item[--] Hardened the \textbf{GPU serving fleet} -- forward-pass health checks with draining restarts, a pool keeper that holds capacity through mass host loss and rents only \textbf{CUDA 13} hosts, and GPU spend alarms.
-    \item[--] Owned the Python and TypeScript SDKs and their failure contract with the server -- end-to-end \textbf{deadlines}, \textbf{retry budgets}, cancellation of abandoned inference work without unsafe retries, and \textbf{idempotency keys} released after timeouts.
+    \item[--] Built the \textbf{CUDA} inference engine that replaced \textbf{SGLang} for all production traffic, \textbf{2x} faster on a 9B model and \textbf{4.2x} on a 512-expert FP8 MoE, with FP8 recipes cutting serving cost up to \textbf{28\%}, and hardened its \textbf{GPU fleet} with automatic restarts, capacity that holds through mass host loss and a production watchdog.
+    \item[--] Cut decision API burst \textbf{p95 latency 4.5x} (397 to 88 ms) and memory growth \textbf{11x} by tokenizing shared context once.
+    \item[--] Built a \textbf{PostgreSQL} safeguard that automatically stops database migrations from slowing production, after one caused $\sim$\textbf{8,500} failed requests in 16 minutes, and removed request stalls of up to 2.3 s caused by lock contention.
     \item[--] Identified and closed an unauthenticated \textbf{amplification attack} on the public APIs.
 \end{itemize}
 
@@ -157,7 +157,7 @@
 \jobheader{Cloud Native Computing Foundation (CNCF)}{March 2025 -- May 2025}
 \jobrole{Linux Foundation Mentee $|$ Member of Istio's Networking Working Group}
 \begin{itemize}
-    \item[--] \href{https://docs.google.com/document/d/19vMr22inhLAPjWcVJkZWiG_GY6ZG3PLxG9QqAmIlnIc/edit?tab=t.0\#heading=h.5d4q82tdn6qhq}{Designed} and \href{https://github.com/istio/ztunnel/pull/1507}{implemented} \textbf{mTLS}-secured metrics in Istio Ambient's \textbf{Rust} ztunnel through a self-proxy inbound listener using workload identities and \textbf{HBONE} tunnelling, wired into its certificate management, with end-to-end tests.
+    \item[--] \href{https://docs.google.com/document/d/19vMr22inhLAPjWcVJkZWiG_GY6ZG3PLxG9QqAmIlnIc/edit?tab=t.0\#heading=h.5d4q82tdn6qhq}{Designed} and \href{https://github.com/istio/ztunnel/pull/1507}{implemented} \textbf{mTLS}-secured metrics in Istio Ambient's \textbf{Rust} ztunnel (on by default on every ambient-mesh node since Istio 1.27) through a self-proxy inbound listener using workload identities and \textbf{HBONE} tunnelling.
 \end{itemize}
 
 \jobgap
@@ -170,8 +170,8 @@
 \jobrole{Open Source Contributor}
 \begin{itemize}
     \item[--] Added GitLab trusted publisher support with \textbf{secure OIDC token discovery} for passwordless PyPI auth - \href{https://github.com/astral-sh/uv/pull/15583}{PR}
-    \item[--] Shipped \textbf{\texttt{uv tree --show-sizes}}, surfacing every dependency's compressed wheel size straight from the lockfile so teams can see what bloats their builds and images - \href{https://github.com/astral-sh/uv/pull/15531}{PR}
-    \item[--] Fixed Python version resolution so a project's own pin overrides the user's global default, unblocking projects that need a newer Python than the machine's default - \href{https://github.com/astral-sh/uv/pull/15473}{PR}
+    \item[--] Shipped \textbf{\texttt{uv tree --show-sizes}}, surfacing every dependency's wheel size from the lockfile to spot what bloats builds - \href{https://github.com/astral-sh/uv/pull/15531}{PR}
+    \item[--] Fixed Python resolution so a project's pin overrides the global default, unblocking projects that need a newer Python - \href{https://github.com/astral-sh/uv/pull/15473}{PR}
 \end{itemize}
 
 \jobgap
