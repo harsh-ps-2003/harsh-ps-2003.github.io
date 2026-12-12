@@ -1,6 +1,5 @@
 +++
 title = "STEM"
-date = 2024-07-12
 in_search_index = false
 
 +++
@@ -234,7 +233,6 @@ Reads:
 * [How to Scale Your Model](https://jax-ml.github.io/scaling-book/)
 * [Precision, Recall, and F-measures](https://scikit-learn.org/stable/modules/model_evaluation.html#precision-recall-and-f-measures)
 * [What Is Accuracy, Precision, Recall, and F1 Score?](https://labelf.ai/blog/what-is-accuracy-precision-recall-and-f1-score)
-* [Attention Is All You Need](https://arxiv.org/abs/1706.03762)
 * [Exploring the Limits of Transfer Learning with a Unified Text-to-Text Transformer](https://arxiv.org/abs/1910.10683) (T5)
 * [What Language Model Architecture and Pretraining Objective Work Best for Zero-Shot Generalization?](https://arxiv.org/abs/2204.05832)
 * [Gated Delta Networks: Improving Mamba2 with Delta Rule](https://arxiv.org/abs/2412.06464)

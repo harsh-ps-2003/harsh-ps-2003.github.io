@@ -1,6 +1,5 @@
 +++
 title = "Worldly"
-date = 2026-08-18
 in_search_index = false
 
 +++
