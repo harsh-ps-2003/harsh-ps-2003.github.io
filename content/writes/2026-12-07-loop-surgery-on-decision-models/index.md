@@ -2,7 +2,7 @@
 title = "loop surgery on decision models"
 date = 2026-12-07
 path = "writes/2026-12-07-loop-surgery-on-decision-models"
-description = "Running a decision model's middle layers twice with no training, dissecting which tokens and layer types drive the gain, checking whether looping beats moving a cut-off, and doing one-layer attention-mask surgery."
+description = "Running a decision model's middle layers twice with no training, dissecting which tokens and layer types drive the gain, checking whether looping beats moving a cut-off, what changes when the base is trained to loop, and doing one-layer attention-mask surgery."
 draft = true
 [taxonomies]
 tags = ["ml", "interpretability", "looped-transformers", "decision-models", "transformers", "interactive"]
@@ -10,18 +10,21 @@ tags = ["ml", "interpretability", "looped-transformers", "decision-models", "tra
 
 <link rel="stylesheet" href="post.css">
 
-A decision model just gets a forward pass and 0 tokens to think (the [biology post](/writes/2026-12-02-on-the-biology-of-decision-models/) for understanding shit). so if you want it to spend extra compute on a hard input without retraining it, running some of its middle layers a second time is about the only lever you have.
+refer to the [biology of decision models post](/writes/2026-12-02-on-the-biology-of-decision-models/) for understanding basic of decision models. this is about the looping fantacies i have.
 
-One open decision model already ships with a loop like this ([its report](https://arxiv.org/abs/2611.26509)), and [loop surgery](https://huggingface.co/blog/rkreddyp/loop-surgery) showed how to bolt a gated loop onto any pretrained transformer. i grafted loops onto seven open decision models that never had one, covering every design, opened them up token by token and layer type by layer type, and tested every variation on thousands of fresh questions.
+inspirations was that one open decision model already ships with a loop like this ([its report](https://arxiv.org/abs/2611.26509)), and [loop surgery](https://huggingface.co/blog/rkreddyp/loop-surgery) showed how to bolt a gated loop onto any pretrained transformer. so obviously your boy bolted loops onto lots of open decision models that never had one, covering every design, opened them up token by token and layer type by layer type, and tested every variation on thousands of fresh questions because YOLO. 
+
+**a loop bolted on after training mostly does nothing, a loop trained in from the start is the real deal baby**
 
 > tldr :
 >
-> - **on average, looping is a wash -** Across ~6,300 mixed questions, accuracy moves by less than a point on every model, and damped half-steps make models slightly calmer. ¯\\\_(ツ)\_/¯
-> - **looping pays only for localized lookup inside long inputs -** Agent traces and long stories gain cleanly, while padding a short question with thousands of characters of filler gains nothing at all.
-> - **almost all of the gain lives in the tail tokens at the end -** Run the long context once and loop only the short question, options, and answer slot. Inside that tail loop, the 1-in-4 full-attention layers punch about twice as hard per layer as DeltaNet.
-> - **damped half-steps avoid overshoot, and freezing the context protects the evidence -** Tail-only damped looping keeps three quarters of the gain with zero tuning while reading the context once, and on a code-row model freezing the context nearly doubles the gated gain while halving broken answers.
-> - **check the cut-off before looping -** On yes/no long traces, plain unlooped models already rank well (0.78 to 0.98 AUROC), and sliding one yes/no cut-off adds 9 to 36 points for free. Looping earns its compute on multi-option questions, where there is no cut-off to slide.
-> - **bonus surgery -** Beyond loops, snipping one attention-mask edge at a single layer (`Layer 6`) cures 80% of the cross-question bleed in a model that scores several questions in one shared pass.
+> - **making it think twice does nothing, on average -** ran its middle layers a 2nd time and across ~6,300 questions and accuracy moved by less than a point, on every single model ¯\\\_(ツ)\_/¯
+> - **your yes/no gate is probably cut in the wrong place -** before paying for any extra compute, just move the cut-off man. on long yes/no traces that alone adds 9 to 36 points, for free! looping only really earns its keep on multi-option questions, where there is no cut-off to move
+> - **it only helps when it has to go find something -** long agent traces and long stories gain, but pad a short question with thousands of characters of filler and it gains nothing. its not length, its lookup my boy
+> - **only the question needs to think twice -** almost all of the gain lives in the last few tokens, the question, options and answer slot. read the long context once, loop just that tail, and you keep 3/4th of the gain at a fraction of the cost
+> - **a full second pass overshoots -** loop at full strength and it flies past where it was trained to stop, and gets more sure of wrong answers. half a step doesnt
+> - **models trained to loop actually use it -** a base trained to loop re-ranks long inputs for real and shrugs off filler. but it cant skip a pass unless it was trained on a range of them, and the context can run one pass short of the question for almost nothing
+> - **bonus, 1 snip at 1 layer -** cut a single attention-mask edge at layer 6, and 80% of the bleed between questions scored together in one pass is gone. bonkers
 
 btw same [ippon](https://github.com/sqwishai/ippon) setup as the biology post, and every loop below goes in as a hook on the backbone, with zero weight updates.
 
@@ -29,9 +32,16 @@ btw same [ippon](https://github.com/sqwishai/ippon) setup as the biology post, a
 
 ## how a loop works
 
-looped transformers are having fun especially for local models (Qwen 4 is looped), and most of the newer ones are trained from the start to run a middle block several times so each pass can learn its own role (there is a great [explainer](https://huggingface.co/spaces/dlouapre/looped-transformers) with tiny models where every extra pass doubles how far down a chain the model can see).
+looped transformers are having fun especially for local models (Inkling 2 Mini is goat), and most of the newer ones are trained from the start to run a middle block several times so each pass can learn its own role (there is a great [explainer](https://huggingface.co/spaces/dlouapre/looped-transformers) with tiny models where every extra pass doubles how far down a chain the model can see).
 
-the loop in a decision model is a simpler, training free trick. just take a finished model, pick 1 or 2 blocks of middle layers, and simply pass the activations through those same weights a second time. one open decision model ships with this turned on (its lab added the loop, the Qwen3.5 base underneath runs every layer once), running layers 12 to 17 twice and layers 18 to 23 twice, so 32 stored layers become 44 layer runs with zero extra parameters.
+the loop in a decision model is a simpler, training free trick. just take a finished model, pick 1 or 2 blocks of middle layers, and simply pass the activations through those same weights a second time. basically running layers 12 to 17 twice and layers 18 to 23 twice, so 32 stored layers become 44 layer runs with zero extra parameters.
+
+so where does a loop actually go in? there are 3 places: 
+- you can train with it from the very start (pretraining), so every pass learns its own job
+- you can fine-tune with it switched on (SFT or LoRA), so the weights get used to seeing their own output twice
+- or you can just switch it on at inference on a finished model
+
+the decision model that ships with a loop is the last kind, the loop went on after all of its training was done. every loop i grafted below is that same inference only kind too, and the [last section](#when-the-base-loops) is the other end, a base trained with the loop from day one.
 
 <figure class="diagram sd-viz" data-viz="loop">
   <p>One pass of a looped decision model. A dot carries the prompt along 32 layers and runs layers 12 to 17 and 18 to 23 twice each with the same weights, 44 layer runs, before the readout.</p>
@@ -199,6 +209,40 @@ The answer is humbling, and far more useful than another hype benchmark. **On bi
 
 This ties straight back to the companion post's main thesis, **decision models know far more than their probabilities show**. Before spending extra forward passes, check whether the model already ranked the answers right and simply needs its cut-off moved.
 
+## when the base loops
+
+everything above grafts a loop onto bases trained for one pass, which is why the second pass needs damping at all. [Inkling-2-Mini](https://huggingface.co/thinkingmachines/Inkling-2-Mini) comes trained to loop, it runs half its layers 3 times per token and every pass restarts from the same early layers with a gated message from the pass before, so each pass learned its own job. its lab also put out [a sibling trained to run anywhere from 1 to 5 passes](https://huggingface.co/thinkingmachines/TML-d24-varloop-research), which turns the pass count into a dial on the same weights. i used both as decision models, 0 thinking tokens and the option letters read at the answer slot, on ~3,400 questions from the same pools with all 1,583 fresh ones included (these runs use mlx-lm, since the loop here is the base's own).
+
+### the loop cant be skipped
+
+the base trained for 3 passes only works at 3. at 1 or 2 passes it picks option A on almost every question and its accuracy on short questions falls from ~85% to ~45%, and at 1 pass most of its probability goes to words that arent an option at all, with its ranking no better than a coin flip. the sibling trained for a range keeps working at every count, so a decision model on a looped base pays for every pass on every decision unless the base was trained to vary them.
+
+### what the passes buy
+
+on the sibling, going from 1 pass to 3 adds ~9 to 11 points on short and long inputs alike, and a 4th or 5th pass adds nothing. short inputs already top out at 2 passes, long ones need all 3.
+
+this is where a trained loop parts ways with the grafted one. on long yes/no traces the gain survives the cut-off check, with a fitted cut-off on both sides accuracy still climbs from ~80% to ~88%, and AUROC goes from under 0.7 to ~0.8 on coding runs and from ~0.88 to ~0.98 on long tool traces, so the extra passes really re-rank the answers instead of sliding a threshold. long multi-option lookups gain big too, QuALITY stories go from ~63% to ~82%. and padding stops hurting, at 1 pass 3,000 characters of unrelated prose in front of a short question cost ~20 points on multi-option questions, at 3 passes that cost is gone.
+
+short yes/no questions tell the same story as before tho, a fitted cut-off at 1 pass already reaches ~89% and 3 passes only take it to ~91%. naming which agent broke a multi-agent run gains nothing at any pass count.
+
+### only the question needs every pass
+
+a chat model on a looped base can claw the cost back by [drafting with 1 loop and checking with all 3](https://github.com/TarunTomar122/inkling-selfspec), since checking a few tokens costs about as much as writing one. a decision model writes 0 tokens so theres nothing to draft, but its prompt always ends in a short, known tail, so the passes can be split by part instead.
+
+<figure class="diagram sd-viz" data-viz="trained">
+  <p>Passes per part of the prompt on a base trained to loop, accuracy on inputs over 2,000 characters for the base trained for 1 to 5 passes and the one trained for 3. One pass everywhere gives 64% and 46%. Three passes everywhere, as trained, gives 75% and 79%. The context at 2 passes and the question at 3 gives 74% and 77%. The context at 1 pass and the question at 3 gives 70% and 71%. The context at 3 passes and the question at 1 gives 69% and 52%.</p>
+</figure>
+
+running the context at 2 passes and only the question at all 3 matches the full model on both bases within about a point (~2 on the long inputs of the base trained for 3), and it saves about a fifth of the context's compute and a quarter of its long range attention cache. dropping the context to 1 pass keeps half to most of the gain but gives the padding damage back, ~8 to 9 points on padded questions on both bases. the other way round mostly fails, a context run 3 times with the question run once breaks the base trained for 3 and keeps ~40% of the gain on the sibling's long inputs, tho thats still more than the grafted loop ever got out of the context, so trained passes find something worth re-reading even in a causal design.
+
+### why a bolted on loop mostly does nothing
+
+the intuition is simple. a block trained to run once learned one move. ask it again and it proposes almost the same move (that cosine 0.96 from earlier, at ~63% of the length), so the second pass mostly says the same thing again, a bit quieter. its like asking someone the same question twice, you get the same answer, just less excited.
+
+the numbers back it up. across the 7 models i grafted plus the one that ships its loop, the loop flips only 2 to 3% of answers, and the looped confidence is just the unlooped one scaled down to ~0.82 to 0.92 of it, almost perfectly (R² 0.96 to 0.98). its a confidence knob, not new thinking. on the sibling trained to loop, going from 1 pass to 3 flips 25% of answers, and you cant predict the 3 pass confidence from the 1 pass one (R² 0.67), because each pass learned a different job. and the 4th pass on that same sibling looks exactly like a grafted loop, 5% flipped, R² 0.97. once the decision has settled, more passes just rescale it.
+
+where the grafted loop does pay, lookup in long inputs, my best guess is that the second pass lets the question go back to the context with a sharper query, formed on pass 1, and grab evidence it missed. thats why the gain lives in the tail, why the full attention layers punch hardest per layer, and why filler gives it nothing to find. i havent measured that one directly yet tho.
+
 ## beyond loops, one-layer mask surgery
 
 Looping is not the only training-free surgery you can perform on a decision model's forward pass. The design with no DeltaNet can score several questions over one document in a single pass, and those questions share full attention with the document and with each other, which creates silent **cross-question bleed**.
@@ -221,13 +265,6 @@ Here is the order of operations i'd use if you deploy decision models on long ag
 - **step 2, add a loop when calibration alone cannot fix it -** Looping pays on **multi-option** long inputs (where there is no binary threshold to slide), on **zero-label serving** where you cannot fit a per-question cut-off, or when held-out traces show looping raises AUROC, as on the answer-token model's long injection traces.
 - **step 3, gate by length (~2,000 chars) and start with tail-only damped half-steps -** Running `P = 2, η = 0.5` strictly on the tail tokens with the context computed once needs zero tuning, avoids step-length overshoot, costs a sliver of a full second pass, and keeps most of the full loop's gain on every model tested.
 - **step 4, audit AUROC, per-class balance, and batch isolation -** Never trust an aggregate accuracy bump until you confirm it is not a threshold drift or a "no" lean, and if you batch multiple questions through a shared-attention design, mask out sibling-question edges in the early attention layers.
-
-## when the base model loops on its own
-
-all of this sits on base models trained for one pass, which is why the second pass needs damping at all. if the next local base models come trained to loop, each pass gets its own job and the half-step patch goes away. a few things change for decision models tho -
-
-- **the loop stops being free to skip -** a model trained for several passes probably cant drop to one without breaking, much like skipping the middle blocks above, so every decision pays for it, including the short ones where looping did nothing. thats the opposite of why people pick a decision model, unless the base is trained to run with a variable number of passes. and looped bases are already shipping, [Inkling-2-Mini](https://huggingface.co/thinkingmachines/Inkling-2-Mini) runs half its layers 3 times per token. a chat model on it can claw that cost back by [drafting with 1 loop and checking with all 3](https://github.com/TarunTomar122/inkling-selfspec), since checking a few tokens costs about as much as writing one. a decision model writes 0 tokens, so theres nothing to draft.
-- **the prompt shape makes it cheap -** the gain lives in the tail, and a decision model always ends in a short, known tail. read the long context once, loop only the question, options and answer slot, and it keeps most of the gain. a chat model cant do that, its tail is whatever it writes next. so decision models are kinda the natural place to make looped bases affordable.
-- **bidirectional designs might finally get something out of re-reading the context -** in a causal design the context never sees the question, however many passes you run. in a bidirectional one, full attention mixes the question into the context on pass 1, so a trained second pass would scan a context that already knows the question. untrained, looping the context gave nothing. trained, it might, and thats the experiment i'd run first.
+- **step 5, on a base trained to loop, split the passes -** Keep the trained pass count on the question, options and answer slot and run the context one pass short. On both looped bases i tried that kept accuracy within a point or two of the full count, with about a fifth less compute on the context.
 
 <script type="module" src="viz.mjs"></script>
