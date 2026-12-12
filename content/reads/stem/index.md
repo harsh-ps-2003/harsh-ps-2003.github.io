@@ -223,6 +223,7 @@ Lectures:
 * [Deep Speech 2: Automatic Speech Recognition](https://www.youtube.com/watch?v=725Og6eyWCc)
 
 Reads:
+* [Papers recommended by Ilya Sutskever](https://punkx.org/jackdoe/30.html) (the 27 papers supposedly given to John Carmack)
 * [Introduction to Artificial Intelligence](https://inst.eecs.berkeley.edu/~cs188/textbook/) (CS 188)
 * [Deep Learning](https://www.deeplearningbook.org/)
 * [Speech and Language Processing](https://web.stanford.edu/~jurafsky/slp3/) (Jurafsky & Martin)
@@ -233,6 +234,26 @@ Reads:
 * [How to Scale Your Model](https://jax-ml.github.io/scaling-book/)
 * [Precision, Recall, and F-measures](https://scikit-learn.org/stable/modules/model_evaluation.html#precision-recall-and-f-measures)
 * [What Is Accuracy, Precision, Recall, and F1 Score?](https://labelf.ai/blog/what-is-accuracy-precision-recall-and-f1-score)
+* [Attention Is All You Need](https://arxiv.org/abs/1706.03762)
+* [Exploring the Limits of Transfer Learning with a Unified Text-to-Text Transformer](https://arxiv.org/abs/1910.10683) (T5)
+* [What Language Model Architecture and Pretraining Objective Work Best for Zero-Shot Generalization?](https://arxiv.org/abs/2204.05832)
+* [Gated Delta Networks: Improving Mamba2 with Delta Rule](https://arxiv.org/abs/2412.06464)
+* [In-context Learning and Induction Heads](https://arxiv.org/abs/2209.11895)
+* [Transformer Layers as Painters](https://arxiv.org/abs/2407.09298)
+* [Do Language Models Use Their Depth Efficiently?](https://arxiv.org/abs/2505.13898)
+* [Hopping Too Late: Exploring the Limitations of LLMs on Multi-Hop Queries](https://arxiv.org/abs/2406.12775)
+* [Just Read Twice: Closing the Recall Gap for Recurrent Language Models](https://arxiv.org/abs/2407.05483)
+* [Prompt Repetition Improves Non-Reasoning LLMs](https://arxiv.org/abs/2512.14982)
+* [Repetition Improves Language Model Embeddings](https://arxiv.org/abs/2402.15449) (echo embeddings)
+* [Lost in the Prompt Order: Revealing the Limitations of Causal Attention](https://arxiv.org/abs/2601.14152)
+* [PartRep: Learning What to Repeat for Decoder-only LLMs](https://arxiv.org/abs/2607.01792)
+* [Let's Think Dot by Dot: Hidden Computation in Transformer Language Models](https://arxiv.org/abs/2404.15758)
+* [Echoes as Anchors: Probabilistic Costs and Attention Refocusing in LLM Reasoning](https://arxiv.org/abs/2602.06600)
+* [LoRA: Low-Rank Adaptation of Large Language Models](https://arxiv.org/abs/2106.09685)
+* [On Calibration of Modern Neural Networks](https://arxiv.org/abs/1706.04599)
+* [FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness](https://arxiv.org/abs/2205.14135)
+* [Efficient Memory Management for LLM Serving with PagedAttention](https://arxiv.org/abs/2309.06180) (vLLM)
+* [GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers](https://arxiv.org/abs/2210.17323)
 
 ### Programming Languages
 
