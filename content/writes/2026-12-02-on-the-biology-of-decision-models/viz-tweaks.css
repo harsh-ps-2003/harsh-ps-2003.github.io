@@ -1,0 +1,8 @@
+/* extra token colours for this figure only, Excalidraw's green, purple, yellow and red, with dark versions */
+.sd-viz { --tw-green: #2f9e44; --tw-green-soft: #ebfbee; --tw-purple: #6741d9; --tw-purple-soft: #f3f0ff; --tw-yellow: #e8a400; --tw-yellow-soft: #fff9db; --tw-red: #e03131; }
+[data-theme="dark"] .sd-viz { --tw-green: #51cf66; --tw-green-soft: #12291a; --tw-purple: #9775fa; --tw-purple-soft: #221a3d; --tw-yellow: #fcc419; --tw-yellow-soft: #2d2710; --tw-red: #ff6b6b; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .sd-viz { --tw-green: #51cf66; --tw-green-soft: #12291a; --tw-purple: #9775fa; --tw-purple-soft: #221a3d; --tw-yellow: #fcc419; --tw-yellow-soft: #2d2710; --tw-red: #ff6b6b; }
+}
+.sd-viz .tw-stage { min-height: 1610px; }
+@media (max-width: 600px) { .sd-viz .tw-stage { min-height: 3255px; } }
