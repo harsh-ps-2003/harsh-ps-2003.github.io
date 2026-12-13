@@ -2,7 +2,7 @@
 // start from, the repeated blocks drawn open inside the container, the readout on top with the parts it can read, and dotted
 // callouts for how each family varies it, with the models' names in small print. Facts from each model's serving code and
 // configs as ippon's adapters reimplement them, Drex from its report. Static.
-import {el, canvas, segmented} from './viz-core.mjs';
+import {el, canvas} from './viz-core.mjs';
 import {sketch} from './sketch.mjs';
 
 const READOUTS = [
@@ -29,28 +29,17 @@ const BASES = [
   ['a diffusion LM, or a mixture of experts'],
 ];
 
-// the 3 designs as variations on the one blueprint
-const DESIGNS = [
-  ['all', 'the blueprint', 'the shape most open decision models share. pick a design to see what changes'],
-  ['causal', 'causal + pointer head', 'attention stays left to right, and each option is scored at its own closing token'],
-  ['bidir', 'bidirectional + answer slot', 'attention opens up both ways, and one slot after all the options reads the verdict'],
-  ['nodn', 'no DeltaNet', 'short convolutions and local attention instead of DeltaNet, read at an answer slot'],
-];
-let design = 'all', showParts = false;
+// the 3 common designs and the rarer ones are drawn side by side in viz-tweaks, so this one is the blueprint only
+const design = 'all';
+let showParts = false;
 
 export function mount(figure) {
-  const bar = el('div', {class: 'sd-bar da-bar'});
-  const note = el('p', {class: 'da-note'});
-  figure.append(bar, note);
   const stage = el('div', {class: 'da-stage'});
   figure.append(stage);
   const view = canvas(stage, (svg, w) => draw(svg, w));
   const more = el('button', {type: 'button', class: 'da-more', text: 'show the parts'});
   figure.append(more);
-  const say = () => { note.textContent = DESIGNS.find(d => d[0] === design)[2]; };
-  const seg = segmented(bar, DESIGNS.map(([k, t]) => [k, t]), design, v => { design = v; seg.set(v); say(); view.redraw(); }, 'Design');
   more.addEventListener('click', () => { showParts = !showParts; more.textContent = showParts ? 'hide the parts' : 'show the parts'; view.redraw(); });
-  say();
 }
 
 function draw(svg, W) {
