@@ -7,6 +7,8 @@ hide_read_time = true
 
 +++
 
+<figure class="photo"><img src="buddhist-poem.jpg" alt="A handwritten old Buddhist poem on aged paper: Listen well everyone. Great is the problem of Life and Death. No forever, gone gone. Awake, Awake, each one. Don’t waste your life." loading="lazy"></figure>
+
 ### Fiction
 
 Novels and stories that stayed with me. Some are philosophical without being philosophy textbooks. Some are just brutal and beautiful on their own terms.
