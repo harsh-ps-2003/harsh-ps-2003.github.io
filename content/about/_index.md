@@ -6,6 +6,8 @@ in_search_index = false
 render = false
 +++
 
+<figure class="diagram"><img src="curiosity-quote.png" alt="“Much of what I stumbled into by following my curiosity and intuition turned out to be priceless later on.” Steve Jobs" loading="lazy"></figure>
+
 ## Some random tidbits about me
 
 I used to love playing Halo (CE was the OG, played Halo 2 as well, but later versions started going astray as I grew up) on my 512MB RAM Intel Pentium Machine running Windows XP my father got for office work when I was a cute kid. 
