@@ -9,7 +9,7 @@ hide_read_time = true
 
 Practical reads on building companies, keeping money, and understanding how power and institutions shape the world.
 
-<figure class="diagram"><img src="steve-quote.png" alt="It is hard enough to see what is already there, to gain a clear view. Steve’s gift was greater still: he saw clearly what was not there, what could be there, what had to be there. His mind was never a captive of reality. Quite the contrary: he imagined what reality lacked and set out to remedy it. His ideas were not arguments, but intuitions, born of a true inner freedom and an epic sense of possibility." loading="lazy"></figure>
+<figure class="diagram"><img src="steve-quote.png" alt="It is hard enough to see what is already there, to gain a clear view. Steve’s gift was greater still: he saw clearly what was not there, what could be there, what had to be there. His mind was never a captive of reality. Quite the contrary: he imagined what reality lacked and set out to remedy it. His ideas were not arguments, but intuitions, born of a true inner freedom and an epic sense of possibility." loading="lazy"><figcaption>From <a href="https://book.stevejobsarchive.com/"><em>Make Something Wonderful</em></a>, Steve Jobs in his own words</figcaption></figure>
 
 ### Startups
 

@@ -354,6 +354,35 @@ article figure {
     padding: 16px 18px;
 }
 
+// A photo or scan kept in its own colours (no dark-mode flip), full column width
+article figure.photo {
+    margin: 1.6em 0;
+
+    img {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-radius: 6px;
+    }
+}
+
+// Source line under a figure
+article figure figcaption {
+    margin-top: 10px;
+    font-size: 0.8em;
+    text-align: center;
+    opacity: 0.75;
+
+    a,
+    a:hover {
+        border-bottom: 1px solid currentColor;
+    }
+}
+figure.diagram figcaption a,
+figure.diagram figcaption a:hover {
+    border-bottom: 1px solid currentColor;
+}
+
 article p > img {
     display: block;
     width: 100%;
