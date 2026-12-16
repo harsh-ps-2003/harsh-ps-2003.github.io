@@ -369,16 +369,28 @@ article figure.photo {
 }
 
 // Source line under a figure
+// set in the same serif as the quote images, lined up with their text edge
 article figure figcaption {
-    margin-top: 10px;
-    font-size: 0.8em;
-    text-align: center;
-    opacity: 0.75;
+    margin-top: 4px;
+    padding: 0 1.9%;
+    font-family: "Hoefler Text", "Iowan Old Style", Georgia, serif;
+    font-size: 1.05em;
+    letter-spacing: 0;
+    opacity: 0.7;
 
     a,
     a:hover {
         border-bottom: 1px solid currentColor;
     }
+
+    a,
+    em {
+        font-family: inherit;
+    }
+}
+// under a centred quote, centre the source line too
+article figure.centred figcaption {
+    text-align: center;
 }
 figure.diagram figcaption a,
 figure.diagram figcaption a:hover {
