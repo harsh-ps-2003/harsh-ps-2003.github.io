@@ -145,9 +145,9 @@
 \jobheader{Sqwish AI{\normalfont, Cambridge, England}}{September 2026 -- Present}
 \jobrole{Founding Member of Technical Staff}
 \begin{itemize}
-    \item[--] Led on-device inference as author of \href{https://github.com/sqwishai/ippon}{\textbf{ippon}} (\textbf{Metal}, \textbf{NVFP4}), running \textbf{multimodal decision models} on Macs up to \textbf{2.9x} faster than Ollama with up to \textbf{68\%} less memory, \textbf{24x} faster than llama.cpp and \textbf{57x} faster than reference code.
-    \item[--] Launched fine-tuning of the largest decision model on a single GPU, cut its training cost \textbf{16\%} with a fused \textbf{Triton} FP8 kernel, and extended it to images, lifting accuracy by up to \textbf{50 points}.
-    \item[--] Found how to cut long-context serving cost up to \textbf{22\%} with no accuracy loss by pruning repeated context mid-model.
+    \item[--] Authored \href{https://github.com/sqwishai/ippon}{\textbf{ippon}}, an Apple-silicon inference engine, with custom \textbf{Metal} kernels (fused norm, GLU and \textbf{Gated DeltaNet}), per-chip GEMM tiling, \textbf{MXFP8}/\textbf{NVFP4} matmuls and prefix caching, running multimodal decision models up to \textbf{2.9x} faster than Ollama with up to \textbf{68\%} less memory, \textbf{24x} faster than llama.cpp and \textbf{57x} faster than reference code.
+    \item[--] Built \href{https://docs.sqwish.ai/guides/fine-tuning}{\textbf{Kettei Fat}} fine-tuning on one NVIDIA \textbf{RTX PRO 6000 Blackwell} by training LoRA on its served \textbf{FP8} weights, with a bit-exact fused \textbf{Triton} FP8 quantiser cutting training cost \textbf{16\%}, and image fine-tunes gaining up to \textbf{50 points}.
+    \item[--] Designed mid-model context pruning that cuts long-context (8k--64k) serving cost up to \textbf{22\%} on the RTX PRO 6000 with zero confident answers lost, and up to \textbf{31\%} on multi-question calls.
     \item[--] Kept the \textbf{GPU fleet} serving through failures with automatic restarts for engines that answer but cannot compute, capacity that holds through mass host loss, and alarms for runaway GPU spend and security events.
     \item[--] Shipped the public \textbf{Python} and \textbf{TypeScript} SDKs on PyPI and npm, and cut CI time \textbf{30\%}.
     \item[--] Identified and closed an unauthenticated \textbf{338x} amplification attack on the public APIs.
