@@ -6,6 +6,8 @@ in_search_index = false
 
 This is a brief resume that contains everything I did since I chose Engineering, Applied Research and overall Product Building as a career for the time being. Might become a goose farmer later in life, who knows :)
 
+<figure class="diagram"><img src="curiosity-quote.png" alt="“Much of what I stumbled into by following my curiosity and intuition turned out to be priceless later on.” Steve Jobs" loading="lazy"></figure>
+
 ## Work Experience
 
 *Member of Technical Staff* @ **Sqwish AI**                                            
