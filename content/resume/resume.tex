@@ -145,14 +145,12 @@
 \jobheader{Sqwish AI{\normalfont, Cambridge, England}}{September 2026 -- Present}
 \jobrole{Founding Member of Technical Staff}
 \begin{itemize}
-    \item[--] Led on-device inference as author of \href{https://github.com/sqwishai/ippon}{\textbf{ippon}}, serving \textbf{multimodal decision models} up to \textbf{24x} faster than llama.cpp and \textbf{41x} faster than reference implementations, with up to \textbf{68\%} less memory than Ollama and fp32-faithful outputs.
-    \item[--] Wrote fused \textbf{Metal} kernels (GEMM+GLU, RMSNorm+residual, \textbf{Gated DeltaNet}), chip-aware \textbf{MXFP8}/\textbf{NVFP4} GEMMs and prefix reuse -- \textbf{4x} lower repeat-context latency, up to \textbf{19x} faster than llama.cpp on long agent chats.
-    \item[--] Built the \textbf{CUDA} inference engine that replaced \textbf{SGLang} for all production traffic, \textbf{2x} faster on a 9B model and \textbf{4.2x} on a 512-expert FP8 MoE, with FP8 recipes cutting serving cost up to \textbf{28\%}, and hardened its \textbf{GPU fleet} with automatic restarts, capacity that holds through mass host loss and a production watchdog.
+    \item[--] Led on-device inference as author of \href{https://github.com/sqwishai/ippon}{\textbf{ippon}} (\textbf{Metal}, \textbf{NVFP4}), running \textbf{multimodal decision models} on Macs up to \textbf{2.9x} faster than Ollama with up to \textbf{68\%} less memory, \textbf{24x} faster than llama.cpp and \textbf{57x} faster than reference code.
     \item[--] Launched fine-tuning of the largest decision model on a single GPU, cut its training cost \textbf{16\%} with a fused \textbf{Triton} FP8 kernel, and extended it to images, lifting accuracy by up to \textbf{50 points}.
     \item[--] Found how to cut long-context serving cost up to \textbf{22\%} with no accuracy loss by pruning repeated context mid-model.
-    \item[--] Cut decision API burst \textbf{p95 latency 4.5x} (397 to 88 ms) and memory growth \textbf{11x} by tokenizing shared context once.
-    \item[--] Built a \textbf{PostgreSQL} safeguard that automatically stops database migrations from slowing production, after one caused $\sim$\textbf{8,500} failed requests in 16 minutes, and removed request stalls of up to 2.3 s caused by lock contention.
-    \item[--] Identified and closed an unauthenticated \textbf{amplification attack} on the public APIs.
+    \item[--] Kept the \textbf{GPU fleet} serving through failures with automatic restarts for engines that answer but cannot compute, capacity that holds through mass host loss, and alarms for runaway GPU spend and security events.
+    \item[--] Shipped the public \textbf{Python} and \textbf{TypeScript} SDKs on PyPI and npm, and cut CI time \textbf{30\%}.
+    \item[--] Identified and closed an unauthenticated \textbf{338x} amplification attack on the public APIs.
 \end{itemize}
 
 \jobgap
