@@ -357,6 +357,8 @@ article figure {
 // A photo or scan kept in its own colours (no dark-mode flip), full column width
 article figure.photo {
     margin: 1.6em 0;
+    padding: 0;
+    background: none;
 
     img {
         display: block;
