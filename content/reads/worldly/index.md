@@ -2,6 +2,9 @@
 title = "Worldly"
 in_search_index = false
 
+[extra]
+hide_read_time = true
+
 +++
 
 Practical reads on building companies, keeping money, and understanding how power and institutions shape the world.

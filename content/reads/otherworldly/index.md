@@ -2,6 +2,9 @@
 title = "Otherworldly"
 in_search_index = false
 
+[extra]
+hide_read_time = true
+
 +++
 
 ### Fiction
